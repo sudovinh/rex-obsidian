@@ -11,13 +11,20 @@ local M = {}
 local TITLE = "Obsidian: New Note"
 local FROM_QUICKADD = "Today's note comes from QuickAdd. Run Obsidian: Today first, "
   .. "or set daily.folder and daily.format to where QuickAdd puts it."
-local DAILY_TEMPLATER = "Daily template uses Templater, which needs Obsidian. "
-  .. "Set daily.quickadd to run a QuickAdd choice instead."
 
-local function templater_notice(name)
-  return "Template "
+local function daily_templater(rel)
+  return "Created "
+    .. rel
+    .. " without its template: the daily template uses Templater, which needs Obsidian. "
+    .. "Set daily.quickadd to run a QuickAdd choice instead."
+end
+
+local function templater_notice(rel, name)
+  return "Created "
+    .. rel
+    .. " without template "
     .. name
-    .. " uses Templater, which needs Obsidian. Use a QuickAdd action for it instead."
+    .. ": it uses Templater, which needs Obsidian. Use a QuickAdd action for it instead."
 end
 
 -- Absolute path of a vault-relative path; raises if it leaves the vault.
@@ -99,7 +106,7 @@ function M.ensure_daily(run)
       return nil, "Daily template " .. daily.template .. ": " .. tpl_err
     end
     content, notice =
-      template_body(tpl, { title = paths.stem(rel), now = run.now }, DAILY_TEMPLATER)
+      template_body(tpl, { title = paths.stem(rel), now = run.now }, daily_templater(rel))
     if not content then
       return nil, "Daily template " .. daily.template .. " not found."
     end
@@ -167,8 +174,11 @@ function M.create_titled(run, title, template_rel, folder, body)
       date_format = run.settings.date_format,
       time_format = run.settings.time_format,
     }
-    content, notice =
-      template_body(resolve(run, template_rel), vars, templater_notice(paths.stem(template_rel)))
+    content, notice = template_body(
+      resolve(run, template_rel),
+      vars,
+      templater_notice(rel, paths.stem(template_rel))
+    )
     if not content then
       error("Template " .. template_rel .. " not found.", 0)
     end

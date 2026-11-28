@@ -100,8 +100,8 @@ describe("note commands", function()
         function()
           note.today(opts({ daily = { template = "T/Daily" } }), {})
         end,
-        "Daily template uses Templater, which needs Obsidian. "
-          .. "Set daily.quickadd to run a QuickAdd choice instead."
+        "Created 2026-11-27.md without its template: the daily template uses Templater, "
+          .. "which needs Obsidian. Set daily.quickadd to run a QuickAdd choice instead."
       )
       assert.equal("", helper.read(vault .. "/2026-11-27.md"))
       assert.equal(1, count(f.calls, "new_layer"))
@@ -233,7 +233,8 @@ describe("note commands", function()
         function()
           note.new(opts(), {}, {})
         end,
-        "Template Fancy uses Templater, which needs Obsidian. Use a QuickAdd action for it instead."
+        "Created Inbox/X.md without template Fancy: it uses Templater, which needs Obsidian. "
+          .. "Use a QuickAdd action for it instead."
       )
       assert.equal("", helper.read(vault .. "/Inbox/X.md"))
       assert.equal(1, count(f.calls, "new_layer"))

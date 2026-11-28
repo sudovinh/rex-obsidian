@@ -128,6 +128,17 @@ describe("capture.run", function()
     assert.equal("# 2026-11-27\n- 14:05 hello\n", helper.read(vault .. "/Days/2026-11-27.md"))
   end)
 
+  it("reports a Templater daily template without failing the capture", function()
+    local f = fake({ "hello" })
+    helper.write(vault .. "/T/Daily.md", "<% tp.date.now() %>")
+    local notice = "Created 2026-11-27.md without its template: the daily template uses "
+      .. "Templater, which needs Obsidian. Set daily.quickadd to run a QuickAdd choice instead."
+    local result = capture.run(opts({ daily = { template = "T/Daily" } }), {}, {})
+    assert.same({ note = "2026-11-27.md", notice = notice }, result)
+    assert.equal("- 14:05 hello\n", helper.read(vault .. "/2026-11-27.md"))
+    assert.same({ level = "warn", msg = "rex-obsidian: " .. notice }, f.logs[#f.logs])
+  end)
+
   it("merges a custom action's partial capture over the defaults", function()
     fake({ "hello" })
     capture.run(opts({ capture = { heading = "## Log" } }), {}, {}, { target = "Work/Log" })

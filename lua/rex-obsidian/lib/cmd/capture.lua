@@ -113,8 +113,10 @@ function M.run(opts, ctx, args, spec, vault_name, title)
   if not ok then
     error("Could not write " .. rel .. ": " .. tostring(err), 0)
   end
+  -- The entry is saved, so this is not a failure.
   if notice then
-    error(notice, 0)
+    rex.log("warn", "rex-obsidian: " .. notice)
+    return { note = rel, notice = notice }
   end
 end
 
