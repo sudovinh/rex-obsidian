@@ -140,9 +140,20 @@ describe("findlist.items", function()
       60000,
       helper.json.encode
     )
-    assert.same({ { id = "d/new.md", title = "new", subtitle = "d", icon = "document" } }, items)
+    assert.same({ { id = "1", title = "new", subtitle = "d", icon = "document" } }, items)
     assert.equal(1, shown)
     assert.equal(2, total)
+  end)
+
+  it("maps item ids back to note paths", function()
+    local items, _, _, rels = fl.items(
+      { { rel = "old.md", mtime = 1 }, { rel = "d/new.md", mtime = 2 } },
+      10,
+      60000,
+      helper.json.encode
+    )
+    assert.same({ "1", "2" }, { items[1].id, items[2].id })
+    assert.same({ "d/new.md", "old.md" }, rels)
   end)
 
   it("stops before passing max_bytes", function()
@@ -150,7 +161,7 @@ describe("findlist.items", function()
       { rel = "a.md", mtime = 3 },
       { rel = "b.md", mtime = 2 },
     }
-    local one = #helper.json.encode({ id = "a.md", title = "a", icon = "document" }) + 1
+    local one = #helper.json.encode({ id = "1", title = "a", icon = "document" }) + 1
     local items, shown, total = fl.items(entries, 10, one * 2 - 1, helper.json.encode)
     assert.equal(1, #items)
     assert.equal(1, shown)
@@ -174,6 +185,34 @@ describe("findlist.items", function()
     local items, shown, total = fl.items(entries, 3000, 60 * 1024, helper.json.encode)
     assert.is_true(#helper.json.encode(items) < 60 * 1024)
     assert.is_true(shown < total)
+  end)
+end)
+
+describe("findlist.match", function()
+  local entries = {
+    { rel = "Inbox.md", mtime = 1 },
+    { rel = "Work/Plan.md", mtime = 5 },
+    { rel = "Home/Plan.md", mtime = 9 },
+    { rel = "Home/Plan.md.md", mtime = 2 },
+  }
+
+  it("matches the note name, ignoring case", function()
+    assert.equal("Inbox.md", fl.match(entries, "inbox"))
+    assert.equal("Inbox.md", fl.match(entries, "INBOX.md"))
+  end)
+
+  it("matches the vault path with or without .md", function()
+    assert.equal("Work/Plan.md", fl.match(entries, "work/plan"))
+    assert.equal("Work/Plan.md", fl.match(entries, "Work/Plan.md"))
+  end)
+
+  it("prefers the newest of several matches", function()
+    assert.equal("Home/Plan.md", fl.match(entries, "plan"))
+  end)
+
+  it("returns nil without a match", function()
+    assert.is_nil(fl.match(entries, "Pla"))
+    assert.is_nil(fl.match({}, "x"))
   end)
 end)
 

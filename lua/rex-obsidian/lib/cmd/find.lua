@@ -48,11 +48,11 @@ function M.run(opts, ctx)
   if not run then
     return
   end
-  local items, shown, total =
-    findlist.items(list_notes(run), M.MAX_ITEMS, MAX_BYTES, rex.json.encode)
+  local entries = list_notes(run)
+  local items, shown, total, rels = findlist.items(entries, M.MAX_ITEMS, MAX_BYTES, rex.json.encode)
   local placeholder = "Filter notes"
   if shown < total then
-    placeholder = "Showing " .. shown .. " most recent of " .. total
+    placeholder = "Showing " .. shown .. " most recent of " .. total .. "; type a name to open any"
   end
   local answer = ui.pick({
     title = "Obsidian: Find Note",
@@ -63,13 +63,16 @@ function M.run(opts, ctx)
   if answer == nil then
     return
   end
-  local rel = answer
+  local rel = rels[tonumber(answer) or 0]
   if type(answer) == "table" then
     local title = trim(answer.text or "")
     if title == "" then
       return
     end
-    rel = note.create_titled(run, title)
+    -- The list may be trimmed, so look through every note before creating one.
+    rel = findlist.match(entries, title) or note.create_titled(run, title)
+  elseif not rel then
+    error("Note not found: " .. tostring(answer), 0)
   end
   ui.open(run, rel, ctx)
 end

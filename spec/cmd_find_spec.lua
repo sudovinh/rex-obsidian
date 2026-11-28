@@ -15,10 +15,10 @@ local function opened(f)
   end
 end
 
-local function ids(items)
+local function titles(items)
   local out = {}
   for i, item in ipairs(items) do
-    out[i] = item.id
+    out[i] = item.title
   end
   return out
 end
@@ -59,9 +59,9 @@ describe("find.run", function()
   end)
 
   it("offers notes newest first without hidden or template notes", function()
-    local f = fake({ "sub/b.md" })
+    local f = fake({ "1" })
     find.run(opts(), {})
-    assert.same({ "sub/b.md", "a.md" }, ids(f.prompts[1].items))
+    assert.same({ "b", "a" }, titles(f.prompts[1].items))
     assert.equal("Filter notes", f.prompts[1].placeholder)
     assert.is_true(f.prompts[1].allow_other)
     assert.equal(vault .. "/sub/b.md", opened(f))
@@ -78,9 +78,20 @@ describe("find.run", function()
     find.MAX_ITEMS = 1
     local f = fake({ { nil, "cancelled" } })
     find.run(opts(), {})
-    assert.same({ "sub/b.md" }, ids(f.prompts[1].items))
-    assert.equal("Showing 1 most recent of 2", f.prompts[1].placeholder)
+    assert.same({ "b" }, titles(f.prompts[1].items))
+    assert.equal("Showing 1 most recent of 2; type a name to open any", f.prompts[1].placeholder)
     assert.is_nil(opened(f))
+  end)
+
+  it("opens a typed note that the trimmed list left out", function()
+    find.MAX_ITEMS = 1
+    local f = fake({ { text = " A " } })
+    find.run(opts(), {})
+    assert.equal(vault .. "/a.md", opened(f))
+    local ls = io.popen("ls '" .. vault .. "'")
+    local listing = ls:read("*a")
+    ls:close()
+    assert.equal("a.md\nsub\ntpl\n", listing)
   end)
 
   it("fails when find times out", function()

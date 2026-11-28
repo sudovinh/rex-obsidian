@@ -104,11 +104,12 @@ function M.prune_list(settings)
   return list, skipped
 end
 
-local function to_item(entry)
+-- Ids are positions in the list, which keeps the payload small; see M.items.
+local function to_item(entry, id)
   local folder, name = entry.rel:match("^(.*)/([^/]*)$")
   name = name or entry.rel
   return {
-    id = entry.rel,
+    id = id,
     title = (name:gsub("%.md$", "")),
     subtitle = folder,
     icon = "document",
@@ -123,22 +124,42 @@ local function newest_first(a, b)
 end
 
 -- encode(item) -> string measures each item as it will be sent; +1 is the separator.
+-- Returns the items, how many there are, the total, and the note path for each item id.
 function M.items(entries, max_items, max_bytes, encode)
   local sorted = {}
   for i, e in ipairs(entries) do
     sorted[i] = e
   end
   table.sort(sorted, newest_first)
-  local items, bytes = {}, 0
+  local items, rels, bytes = {}, {}, 0
   for _, entry in ipairs(sorted) do
-    local item = to_item(entry)
+    local item = to_item(entry, tostring(#items + 1))
     bytes = bytes + #encode(item) + 1
     if #items >= max_items or bytes > max_bytes then
       break
     end
     items[#items + 1] = item
+    rels[#items] = entry.rel
   end
-  return items, #items, #sorted
+  return items, #items, #sorted, rels
+end
+
+-- The note typed text names: its name, or its vault path with or without .md, in any
+-- case. The newest wins when several match. Nil if none does.
+function M.match(entries, text)
+  local want = text:lower()
+  local best
+  for _, entry in ipairs(entries) do
+    local rel = entry.rel:lower()
+    local bare = rel:gsub("%.md$", "")
+    local name = bare:match("[^/]*$")
+    if want == rel or want == bare or want == name or want == name .. ".md" then
+      if not best or newest_first(entry, best) then
+        best = entry
+      end
+    end
+  end
+  return best and best.rel
 end
 
 return M
