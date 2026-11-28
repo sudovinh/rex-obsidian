@@ -257,8 +257,9 @@ describe("init", function()
     end
   end)
 
-  it("exposes its version", function()
+  it("exposes the version of the newest CHANGELOG entry", function()
     package.loaded["rex-obsidian"] = nil
-    assert.equal("0.1.0", require("rex-obsidian").version)
+    local newest = helper.read("CHANGELOG.md"):match("\n## (%d+%.%d+%.%d+)")
+    assert.equal(newest, require("rex-obsidian").version)
   end)
 end)
