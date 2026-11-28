@@ -60,7 +60,8 @@ Run your config as a script. It prints load errors that a reload hides:
 rex do ~/.config/rex/init.lua --action obsidian_switch
 ```
 
-It only prints load errors and then "needs vault=<name>"; it changes nothing.
+Load errors print first. Switch Vault then stops with its own error without changing
+anything.
 
 ## First run
 
