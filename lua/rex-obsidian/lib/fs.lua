@@ -118,12 +118,24 @@ function M.append(path, entry)
   return true
 end
 
--- Follows a symlinked target so the link survives the rename.
+-- Follows a symlinked target so the link survives the rename. macOS before 13 has no
+-- realpath, so links are then followed one readlink at a time.
 local function real_path(path)
   local res = M.exec({ "realpath", path }, 5)
   local real = res and res.code == 0 and res.stdout:gsub("\n$", "")
   if real and real ~= "" then
     return real
+  end
+  for _ = 1, 40 do
+    res = M.exec({ "readlink", path }, 5)
+    local target = res and res.code == 0 and res.stdout:gsub("\n$", "")
+    if not target or target == "" then
+      return path
+    end
+    if target:sub(1, 1) ~= "/" then
+      target = paths.dirname(path) .. "/" .. target
+    end
+    path = paths.normalize(target)
   end
   return path
 end

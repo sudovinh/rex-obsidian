@@ -113,6 +113,36 @@ describe("fs", function()
       assert.equals("new", helper.read(dir .. "/link.md"))
       assert.is_true(rex.exec({ "test", "-L", dir .. "/link.md" }).ok)
     end)
+
+    it("follows relative symlink chains without realpath, as on macOS 12", function()
+      helper.fake_rex({
+        exec = function(argv)
+          if argv[1] == "realpath" then
+            return { code = 127, ok = false, stdout = "", stderr = "realpath: not found" }
+          end
+        end,
+      })
+      helper.write(dir .. "/real.md", "old")
+      rex.exec({ "mkdir", "-p", dir .. "/sub" })
+      rex.exec({ "ln", "-s", "../real.md", dir .. "/sub/mid.md" })
+      rex.exec({ "ln", "-s", "sub/mid.md", dir .. "/link.md" })
+      assert.is_true(fs.replace(dir .. "/link.md", "new"))
+      assert.equals("new", helper.read(dir .. "/real.md"))
+      assert.is_true(rex.exec({ "test", "-L", dir .. "/link.md" }).ok)
+      assert.is_true(rex.exec({ "test", "-L", dir .. "/sub/mid.md" }).ok)
+    end)
+
+    it("writes a new note when realpath is missing", function()
+      helper.fake_rex({
+        exec = function(argv)
+          if argv[1] == "realpath" then
+            return { code = 127, ok = false, stdout = "", stderr = "realpath: not found" }
+          end
+        end,
+      })
+      assert.is_true(fs.replace(dir .. "/fresh.md", "x"))
+      assert.equals("x", helper.read(dir .. "/fresh.md"))
+    end)
   end)
 
   describe("temp names", function()
