@@ -51,7 +51,33 @@ describe("fs", function()
     end)
   end)
 
+  local function mode(path)
+    local darwin = rex.exec({ "uname", "-s" }).stdout:match("^Darwin")
+    local argv = darwin and { "stat", "-f", "%Lp", path } or { "stat", "-c", "%a", path }
+    return (rex.exec(argv).stdout:gsub("%s+$", ""))
+  end
+
   describe("replace", function()
+    it("keeps the note's permissions", function()
+      local path = dir .. "/n.md"
+      helper.write(path, "old")
+      rex.exec({ "chmod", "600", path })
+      assert.is_true(fs.replace(path, "new"))
+      assert.equals("new", helper.read(path))
+      assert.equals("600", mode(path))
+    end)
+
+    it("refuses a read-only note", function()
+      local path = dir .. "/n.md"
+      helper.write(path, "old")
+      rex.exec({ "chmod", "444", path })
+      local ok, err = fs.replace(path, "new")
+      assert.is_nil(ok)
+      assert.equals("n.md can't be written: Permission denied", err)
+      assert.equals("old", helper.read(path))
+      assert.is_nil(rex.exec({ "ls", "-a", dir }).stdout:match("rex%-obsidian"))
+    end)
+
     it("writes new content and leaves no temp file", function()
       local path = dir .. "/n.md"
       helper.write(path, "old")
@@ -97,6 +123,13 @@ describe("fs", function()
       assert.is_nil(ok)
       assert.equals("Note.md already exists", err)
       assert.equals("keep", helper.read(path))
+    end)
+
+    it("fills an empty file that appeared meanwhile", function()
+      local path = dir .. "/Note.md"
+      helper.write(path, "")
+      assert.is_true(fs.create(path, "hi"))
+      assert.equals("hi", helper.read(path))
     end)
 
     it("creates parents and the file", function()

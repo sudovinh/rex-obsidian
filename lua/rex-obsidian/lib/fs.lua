@@ -123,12 +123,39 @@ local function real_path(path)
   return path
 end
 
+local ENOENT = 2
+
+-- The part of an io.open error after the path.
+local function reason(err)
+  return (tostring(err):gsub("^.*: ", ""))
+end
+
+-- Writes through a temp file renamed over the target. The temp starts as a copy of the
+-- target so the note keeps its permissions.
 function M.replace(path, content)
   path = real_path(path)
   local name = paths.basename(path)
+  local target, open_err, code = io.open(path, "r+b")
+  if target then
+    target:close()
+  elseif code ~= ENOENT then
+    return nil, name .. " can't be written: " .. reason(open_err)
+  end
   local f, tmp = open_temp(paths.dirname(path))
   if not f then
     return nil, "could not write " .. name .. ": " .. tostring(tmp)
+  end
+  if target then
+    f:close()
+    local res, err = M.exec({ "cp", "-p", path, tmp }, 5)
+    if res and res.code ~= 0 then
+      err = "cp exited " .. tostring(res.code) .. ": " .. tostring(res.stderr)
+    end
+    f = not err and io.open(tmp, "wb")
+    if not f then
+      os.remove(tmp)
+      return nil, "could not write " .. name .. ": " .. tostring(err or "temp file vanished")
+    end
   end
   local written, err = f:write(content)
   local closed, close_err = f:close()
@@ -149,17 +176,18 @@ function M.create(path, content)
   if not ok then
     return nil, err
   end
-  if M.exists(path) then
-    return nil, paths.basename(path) .. " already exists"
-  end
-  local f, open_err = io.open(path, "wb")
+  -- Append mode never truncates, so a note that appears meanwhile is left alone.
+  local f, open_err = io.open(path, "ab")
   if not f then
     return nil, "could not create " .. paths.basename(path) .. ": " .. tostring(open_err)
+  end
+  if f:seek("end") > 0 then
+    f:close()
+    return nil, paths.basename(path) .. " already exists"
   end
   local written, write_err = f:write(content)
   local closed, close_err = f:close()
   if not written or not closed then
-    os.remove(path)
     return nil,
       "could not write " .. paths.basename(path) .. ": " .. tostring(write_err or close_err)
   end
