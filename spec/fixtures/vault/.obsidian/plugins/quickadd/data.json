@@ -1,0 +1,271 @@
+{
+  "choices": [
+    {
+      "id": "00000000-0000-4000-8000-000000000001",
+      "name": "New Person",
+      "type": "Template",
+      "command": true,
+      "templatePath": "assets/templates/Person.md",
+      "fileNameFormat": {
+        "enabled": true,
+        "format": "{{VALUE}}"
+      },
+      "folder": {
+        "enabled": true,
+        "folders": [
+          "People"
+        ],
+        "chooseWhenCreatingNote": false,
+        "createIn": "specified",
+        "chooseFromSubfolders": false
+      },
+      "appendLink": false,
+      "openFileInNewTab": {
+        "enabled": false,
+        "direction": "vertical",
+        "focus": true
+      },
+      "openFile": true,
+      "openFileInMode": "default",
+      "fileOpening": {
+        "location": "tab",
+        "direction": "vertical",
+        "focus": true,
+        "mode": "default"
+      },
+      "fileExistsBehavior": {
+        "kind": "apply",
+        "mode": "increment"
+      }
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000000002",
+      "name": "New Meeting",
+      "type": "Macro",
+      "command": true,
+      "runOnStartup": false,
+      "macro": {
+        "id": "00000000-0000-4000-8000-000000000003",
+        "name": "New Meeting",
+        "commands": [
+          {
+            "name": "new-meeting",
+            "type": "UserScript",
+            "id": "00000000-0000-4000-8000-000000000004",
+            "path": "assets/scripts/quickadd/new-meeting.js",
+            "settings": {}
+          }
+        ]
+      }
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000000005",
+      "name": "Open Daily",
+      "type": "Macro",
+      "command": false,
+      "runOnStartup": false,
+      "macro": {
+        "id": "00000000-0000-4000-8000-000000000006",
+        "name": "Open Daily",
+        "commands": [
+          {
+            "name": "open-daily",
+            "type": "UserScript",
+            "id": "00000000-0000-4000-8000-000000000007",
+            "path": "assets/scripts/quickadd/open-daily.js",
+            "settings": {}
+          }
+        ]
+      }
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000000008",
+      "name": "Capture Task",
+      "type": "Capture",
+      "command": true,
+      "captureTo": "Inbox/inbox.md",
+      "captureToActiveFile": false,
+      "createFileIfItDoesntExist": {
+        "enabled": true,
+        "createWithTemplate": false,
+        "template": ""
+      },
+      "format": {
+        "enabled": true,
+        "format": "- [ ] {{VALUE}} {{DATE:YYYY-MM-DD}}"
+      },
+      "prepend": false,
+      "appendLink": false,
+      "task": false,
+      "insertAfter": {
+        "enabled": true,
+        "after": "## Inbox",
+        "insertAtEnd": true,
+        "considerSubsections": false,
+        "createIfNotFound": true,
+        "createIfNotFoundLocation": "bottom"
+      },
+      "openFile": false,
+      "openFileInNewTab": {
+        "enabled": false,
+        "direction": "vertical",
+        "focus": true
+      },
+      "openFileInMode": "default",
+      "fileOpening": {
+        "location": "tab",
+        "direction": "vertical",
+        "focus": true,
+        "mode": "default"
+      }
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000000009",
+      "name": "New Note",
+      "type": "Multi",
+      "command": true,
+      "collapsed": false,
+      "choices": [
+        {
+          "id": "00000000-0000-4000-8000-000000000010",
+          "name": "New Person",
+          "type": "Template",
+          "command": true,
+          "templatePath": "assets/templates/Person.md",
+          "fileNameFormat": {
+            "enabled": true,
+            "format": "{{VALUE}}"
+          },
+          "folder": {
+            "enabled": true,
+            "folders": [
+              "People"
+            ],
+            "chooseWhenCreatingNote": false,
+            "createIn": "specified",
+            "chooseFromSubfolders": false
+          },
+          "appendLink": false,
+          "openFileInNewTab": {
+            "enabled": false,
+            "direction": "vertical",
+            "focus": true
+          },
+          "openFile": true,
+          "openFileInMode": "default",
+          "fileOpening": {
+            "location": "tab",
+            "direction": "vertical",
+            "focus": true,
+            "mode": "default"
+          },
+          "fileExistsBehavior": {
+            "kind": "apply",
+            "mode": "increment"
+          }
+        },
+        {
+          "id": "00000000-0000-4000-8000-000000000011",
+          "name": "New Meeting",
+          "type": "Macro",
+          "command": true,
+          "runOnStartup": false,
+          "macro": {
+            "id": "00000000-0000-4000-8000-000000000012",
+            "name": "New Meeting",
+            "commands": [
+              {
+                "name": "new-meeting",
+                "type": "UserScript",
+                "id": "00000000-0000-4000-8000-000000000013",
+                "path": "assets/scripts/quickadd/new-meeting.js",
+                "settings": {}
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "inputPrompt": "single-line",
+  "persistInputPromptDrafts": true,
+  "useSelectionAsCaptureValue": true,
+  "namePastedImagesAfterNoteTitle": false,
+  "searchNestedChoices": true,
+  "templateFolderLauncherRow": "bottom",
+  "devMode": false,
+  "templateFolderPaths": [
+    "assets/templates"
+  ],
+  "announceUpdates": "all",
+  "version": "2.33.3",
+  "globalVariables": {},
+  "onePageInputEnabled": false,
+  "disableOnlineFeatures": true,
+  "enableUriCallbacks": false,
+  "enableRibbonIcon": false,
+  "showCaptureNotification": true,
+  "showInputCancellationNotification": false,
+  "enableTemplatePropertyTypes": false,
+  "dateAliases": {
+    "t": "today",
+    "tm": "tomorrow",
+    "yd": "yesterday",
+    "nw": "next week",
+    "nm": "next month",
+    "ny": "next year",
+    "lw": "last week",
+    "lm": "last month",
+    "ly": "last year"
+  },
+  "showDateCalendar": true,
+  "ai": {
+    "defaultModel": "Ask me",
+    "defaultSystemPrompt": "You are a helpful assistant.",
+    "promptTemplatesFolderPath": "",
+    "showAssistant": true,
+    "providers": [
+      {
+        "name": "OpenAI",
+        "endpoint": "https://api.openai.com/v1",
+        "apiKey": "",
+        "models": [
+          {
+            "name": "gpt-3.5-turbo",
+            "maxTokens": 4096
+          },
+          {
+            "name": "gpt-3.5-turbo-16k",
+            "maxTokens": 16384
+          },
+          {
+            "name": "gpt-3.5-turbo-1106",
+            "maxTokens": 16385
+          }
+        ],
+        "modelSource": "modelsDev",
+        "autoSyncModels": true,
+        "id": "openai"
+      }
+    ]
+  },
+  "migrations": {
+    "migrateToMacroIDFromEmbeddedMacro": true,
+    "useQuickAddTemplateFolder": true,
+    "incrementFileNameSettingMoveToDefaultBehavior": true,
+    "mutualExclusionInsertAfterAndWriteToBottomOfFile": true,
+    "setVersionAfterUpdateModalRelease": true,
+    "addDefaultAIProviders": true,
+    "removeMacroIndirection": true,
+    "migrateFileOpeningSettings": true,
+    "setProviderModelDiscoveryMode": true,
+    "backfillFileOpeningDefaults": true,
+    "migrateProviderApiKeysToSecretStorage": true,
+    "consolidateFileExistsBehavior": true,
+    "repairTemplateFileExistsBehavior": true,
+    "migrateToMultipleTemplateFolders": true,
+    "refreshStaleDefaultModelSeeds": true,
+    "pinAiModelRefs": true
+  },
+  "macros": []
+}

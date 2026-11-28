@@ -1,0 +1,169 @@
+-- File operations on top of io, os and rex.exec. Never spawns a shell directly.
+local paths = require("rex-obsidian.lib.paths")
+local notes = require("rex-obsidian.lib.notes")
+
+local M = {}
+
+math.randomseed(os.time() + math.floor(os.clock() * 1e6))
+
+local function random_name()
+  return string.format(
+    ".rex-obsidian-%d-%d-%06x.tmp",
+    os.time(),
+    math.floor(os.clock() * 1e6),
+    math.random(0, 0xffffff)
+  )
+end
+
+-- Opens a fresh temp file in dir; tries a few names so none is reused.
+local function open_temp(dir)
+  local err
+  for _ = 1, 5 do
+    local tmp = dir .. "/" .. random_name()
+    if not M.exists(tmp) then
+      local f, open_err = io.open(tmp, "wb")
+      if f then
+        return f, tmp
+      end
+      err = open_err
+    end
+  end
+  return nil, err or "no free temp name"
+end
+
+function M.exec(argv, timeout)
+  local res, err = rex.exec(argv, { timeout = timeout })
+  if not res then
+    return nil, err or (argv[1] .. " failed to run")
+  end
+  if res.timed_out then
+    return nil, argv[1] .. " timed out"
+  end
+  return res
+end
+
+function M.read(path)
+  local f = io.open(path, "rb")
+  if not f then
+    return nil
+  end
+  local text = f:read("*a")
+  f:close()
+  return text
+end
+
+function M.exists(path)
+  local f = io.open(path, "rb")
+  if f then
+    f:close()
+    return true
+  end
+  return false
+end
+
+function M.is_dir(path)
+  local res = M.exec({ "test", "-d", path }, 5)
+  return res ~= nil and res.code == 0
+end
+
+function M.read_json(path)
+  local text = M.read(path)
+  if not text then
+    return nil
+  end
+  local value, err = rex.json.decode(text)
+  if type(value) ~= "table" then
+    rex.log("warn", "rex-obsidian: could not parse JSON in " .. path .. ": " .. tostring(err))
+    return nil
+  end
+  return value
+end
+
+function M.mkdir_p(dir)
+  local res, err = M.exec({ "mkdir", "-p", dir }, 5)
+  if not res then
+    return nil, err
+  end
+  if res.code ~= 0 then
+    return nil, "could not create folder " .. dir
+  end
+  return true
+end
+
+function M.icloud_placeholder(path)
+  return M.exists(paths.dirname(path) .. "/." .. paths.basename(path) .. ".icloud")
+end
+
+function M.append(path, entry)
+  local ok, err = M.mkdir_p(paths.dirname(path))
+  if not ok then
+    return nil, err
+  end
+  local suffix = notes.append_suffix(M.read(path) or "", entry)
+  local f, open_err = io.open(path, "ab")
+  if not f then
+    return nil, "could not open " .. paths.basename(path) .. ": " .. tostring(open_err)
+  end
+  local written, write_err = f:write(suffix)
+  local closed, close_err = f:close()
+  if not written or not closed then
+    return nil,
+      "could not write " .. paths.basename(path) .. ": " .. tostring(write_err or close_err)
+  end
+  return true
+end
+
+-- Follows a symlinked target so the link survives the rename.
+local function real_path(path)
+  local res = M.exec({ "realpath", path }, 5)
+  local real = res and res.code == 0 and res.stdout:gsub("\n$", "")
+  if real and real ~= "" then
+    return real
+  end
+  return path
+end
+
+function M.replace(path, content)
+  path = real_path(path)
+  local name = paths.basename(path)
+  local f, tmp = open_temp(paths.dirname(path))
+  if not f then
+    return nil, "could not write " .. name .. ": " .. tostring(tmp)
+  end
+  local written, err = f:write(content)
+  local closed, close_err = f:close()
+  if not written or not closed then
+    os.remove(tmp)
+    return nil, "could not write " .. name .. ": " .. tostring(err or close_err)
+  end
+  local renamed, rename_err = os.rename(tmp, path)
+  if not renamed then
+    os.remove(tmp)
+    return nil, "could not replace " .. name .. ": " .. tostring(rename_err)
+  end
+  return true
+end
+
+function M.create(path, content)
+  local ok, err = M.mkdir_p(paths.dirname(path))
+  if not ok then
+    return nil, err
+  end
+  if M.exists(path) then
+    return nil, paths.basename(path) .. " already exists"
+  end
+  local f, open_err = io.open(path, "wb")
+  if not f then
+    return nil, "could not create " .. paths.basename(path) .. ": " .. tostring(open_err)
+  end
+  local written, write_err = f:write(content)
+  local closed, close_err = f:close()
+  if not written or not closed then
+    os.remove(path)
+    return nil,
+      "could not write " .. paths.basename(path) .. ": " .. tostring(write_err or close_err)
+  end
+  return true
+end
+
+return M

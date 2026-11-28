@@ -1,0 +1,33 @@
+{
+  "newFileLocation": "folder",
+  "attachmentFolderPath": "assets",
+  "alwaysUpdateLinks": true,
+  "promptDelete": false,
+  "spellcheck": true,
+  "vimMode": false,
+  "showLineNumber": false,
+  "mobileToolbarCommands": [
+    "editor:insert-wikilink",
+    "editor:insert-embed",
+    "editor:attach-file",
+    "editor:set-heading",
+    "editor:toggle-bold",
+    "editor:toggle-italics",
+    "editor:toggle-code",
+    "editor:toggle-blockquote",
+    "editor:insert-link",
+    "editor:toggle-bullet-list",
+    "editor:undo",
+    "editor:redo",
+    "editor:configure-toolbar"
+  ],
+  "showUnsupportedFiles": true,
+  "readableLineLength": true,
+  "showInlineTitle": true,
+  "userIgnoreFilters": [
+    "archive/",
+    "experiments/"
+  ],
+  "propertiesInDocument": "visible",
+  "newFileFolderPath": "Inbox"
+}

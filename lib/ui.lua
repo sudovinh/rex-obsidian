@@ -1,0 +1,77 @@
+-- Prompts and opening a note in a new pane.
+local paths = require("rex-obsidian.lib.paths")
+
+local M = {}
+
+local QUIET = { cancelled = true, timeout = true }
+
+-- Runs from `rex do` (origin cli, or api for a script's --action) fail instead of
+-- prompting, since nobody may be at a Rex app to answer.
+function M.headless(ctx)
+  return ctx.origin == "cli" or ctx.origin == "api"
+end
+
+local function ask(fn, t)
+  local value, why = fn(t)
+  if value ~= nil or why == nil or QUIET[why] then
+    return value
+  end
+  error(t.title .. ": " .. why, 0)
+end
+
+function M.input(t)
+  return ask(rex.ui.input, t)
+end
+
+function M.pick(t)
+  return ask(rex.ui.pick, t)
+end
+
+local DEFAULT_EDITOR = 'exec ${VISUAL:-${EDITOR:-vi}} "$1"'
+
+function M.editor_options(run, abs)
+  local options = { cwd = run.vault.path }
+  local editor = run.eff.editor
+  if editor then
+    options.command = { unpack(editor) }
+    options.command[#options.command + 1] = abs
+  else
+    options.command = { "sh", "-c", DEFAULT_EDITOR, "_", abs }
+    options.interactive = true
+  end
+  return options
+end
+
+local function new_pane(run, layout, ctx)
+  local where = run.opts.open_in
+  if where == "split" then
+    return rex.session.new_split({
+      anchor_id = ctx.block_id,
+      direction = "horizontal",
+      side = "after",
+      focus = true,
+      layout = layout,
+    })
+  elseif where == "tab" then
+    return rex.session.new_window({ layout = layout })
+  end
+  return rex.session.new_layer({ bounds = run.opts.float, focus = true, layout = layout })
+end
+
+function M.open(run, rel_path, ctx)
+  local abs = paths.join(run.vault.path, rel_path)
+  local layout = rex.layout.block({
+    flavor = "com.superlogical.terminal.shell",
+    options = M.editor_options(run, abs),
+  })
+  local res, err = new_pane(run, layout, ctx or {})
+  if not res then
+    error("Could not open " .. paths.basename(abs) .. ": " .. tostring(err), 0)
+  end
+  local id = type(res.block_ids) == "table" and res.block_ids[1]
+  if id then
+    rex.session.focus_block({ block_id = id })
+  end
+end
+
+return M

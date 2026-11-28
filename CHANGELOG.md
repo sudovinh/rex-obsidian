@@ -1,0 +1,13 @@
+# Changelog
+
+## 0.1.0 - unreleased
+
+- Capture a line or a task into today's daily note or any note.
+- New Note, Today, and Find Note, opened in your editor in a float, split, or tab.
+- Save the focused terminal pane's recent output as a note.
+- Run QuickAdd choices in Obsidian, with named values asked in Rex.
+- Switch Vault and a Set Up flow that needs no Lua.
+- Custom capture, new-note, and QuickAdd actions from `setup{}`.
+- Reads Daily Notes, Templates, Periodic Notes, Templater, and QuickAdd settings from
+  the vault.
+- `require("rex-obsidian").version` reports the plugin version.
