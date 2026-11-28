@@ -209,12 +209,16 @@ describe("setup.run", function()
   end)
 
   it("refuses to overwrite a state file it can't read", function()
+    local why = {
+      ["{nope"] = "it is not a JSON object",
+      ['{"version":2}'] = "it is from a newer version (2)",
+    }
     for _, text in ipairs({ "{nope", '{"version":2}' }) do
       helper.write(state_file(home), text)
       local f = fake({ FIXTURE, "nvim", "defaults", "save" })
       assert.has_error(function()
         setup.run(opts(), {})
-      end, "Could not read " .. state_file(home) .. "; fix or remove it first.")
+      end, "Could not read " .. state_file(home) .. ": " .. why[text] .. ". Fix or remove it.")
       assert.equal(0, #f.prompts)
       assert.equal(text, helper.read(state_file(home)))
     end

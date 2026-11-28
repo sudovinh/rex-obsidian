@@ -404,10 +404,13 @@ end
 
 function M.decode_state(tbl)
   if type(tbl) ~= "table" then
-    return nil, "state file is not a JSON object"
+    return nil, "it is not a JSON object"
   end
-  if type(tbl.version) ~= "number" or tbl.version > STATE_VERSION then
-    return nil, "unsupported state file version " .. tostring(tbl.version)
+  if type(tbl.version) ~= "number" then
+    return nil, "it has no version number"
+  end
+  if tbl.version > STATE_VERSION then
+    return nil, "it is from a newer version (" .. tbl.version .. ")"
   end
   local vaults = clean_vaults(tbl.vaults)
   local default = nonempty(tbl.default) and tbl.default or nil

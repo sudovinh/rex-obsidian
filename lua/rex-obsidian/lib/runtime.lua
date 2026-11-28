@@ -51,8 +51,8 @@ function M.system()
   return { env = env, os_name = os_name }
 end
 
--- Returns the decoded state, or an empty one plus an error when the file exists but
--- can't be used (bad JSON or a newer version).
+-- Returns the decoded state (empty when there is no file), or an empty one plus an
+-- error when the file exists but can't be used (bad JSON or a newer version).
 function M.read_state(env)
   local file = config.state_path(env)
   local empty = { version = 1, vaults = {} }
@@ -62,7 +62,7 @@ function M.read_state(env)
   local state, err = config.decode_state(fs.read_json(file))
   if not state then
     rex.log("warn", "rex-obsidian: ignoring " .. file .. ": " .. err)
-    return empty, "Could not read " .. file .. "; fix or remove it first."
+    return empty, "Could not read " .. file .. ": " .. err .. ". Fix or remove it."
   end
   return state
 end
@@ -107,7 +107,11 @@ function M.load(opts, vault_name, sys)
       return nil, err
     end
   end
-  local state = M.read_state(sys.env)
+  local state
+  state, err = M.read_state(sys.env)
+  if err then
+    return nil, err
+  end
   local eff = config.effective(opts, state)
   if #eff.vaults == 0 then
     return nil, M.NO_VAULT

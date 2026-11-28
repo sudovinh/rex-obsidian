@@ -32,6 +32,28 @@ describe("runtime.load", function()
     assert.equal("no vault configured", err)
   end)
 
+  it("reports an unreadable state file instead of no vault", function()
+    helper.fake_rex({ env = { HOME = home }, uname = "Linux" })
+    local file = home .. "/.config/rex/rex-obsidian.json"
+    helper.write(file, "{nope")
+    assert.same(
+      { nil, "Could not read " .. file .. ": it is not a JSON object. Fix or remove it." },
+      { runtime.load(opts(), nil) }
+    )
+    write_state(home, { version = 99, vaults = {} })
+    assert.same(
+      { nil, "Could not read " .. file .. ": it is from a newer version (99). Fix or remove it." },
+      { runtime.load(opts(), nil) }
+    )
+  end)
+
+  it("treats a missing state file as no vault", function()
+    helper.fake_rex({ env = { HOME = home }, uname = "Linux" })
+    local state, err = runtime.read_state({ HOME = home })
+    assert.is_nil(err)
+    assert.same({ version = 1, vaults = {} }, state)
+  end)
+
   it("reports a vault folder missing on this machine", function()
     helper.fake_rex({ env = { HOME = home }, uname = "Linux" })
     write_state(home, { version = 1, default = "x", vaults = { { name = "x", path = "/nope" } } })
