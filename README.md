@@ -109,7 +109,7 @@ not a prompt, so Find and Set Up only run from a Rex app.
 | `obsidian_save_output` Save Pane Output… | `title` | Saves the last lines of the focused terminal pane as a note. Does not open it. |
 | `obsidian_quickadd` QuickAdd… | `choice`, `value_<name>` | Runs a QuickAdd choice in Obsidian. |
 | `obsidian_switch` Switch Vault… | `vault` | Sets the default vault. From the command line, `vault=<name>` is required. |
-| `obsidian_remove_vault` Remove Vault… | `vault` | Forgets a saved vault; its files are left alone. From the command line, `vault=<name>` is required. |
+| `obsidian_remove_vault` Remove Vault… | `vault` | Forgets a saved vault; its files are left alone. If it was the default, the first remaining vault becomes the default. From the command line, `vault=<name>` is required. |
 | `obsidian_editor` Set Editor… | `editor` | Sets the editor for all vaults; empty clears it. From the command line, `editor=<command>` is required. |
 | `obsidian_setup` Set Up… | | First-run setup. Needs a Rex app. |
 
