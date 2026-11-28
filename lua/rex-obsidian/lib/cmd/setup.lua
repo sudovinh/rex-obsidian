@@ -100,12 +100,13 @@ local function ask_editor(env)
   local function set(v)
     return v ~= nil and v ~= ""
   end
-  local value = set(env.VISUAL) and env.VISUAL or set(env.EDITOR) and env.EDITOR or ""
-  local answer = ui.input({
-    title = TITLE .. ": Editor",
-    placeholder = "Leave empty to use $VISUAL, $EDITOR, or vi",
-    value = value,
-  })
+  -- Starts empty: accepting it keeps the fallback instead of saving today's value.
+  local placeholder = "Leave empty to use $VISUAL, $EDITOR, or vi"
+  local now = set(env.VISUAL) and env.VISUAL or set(env.EDITOR) and env.EDITOR
+  if now then
+    placeholder = placeholder .. " (now: " .. now .. ")"
+  end
+  local answer = ui.input({ title = TITLE .. ": Editor", placeholder = placeholder })
   if answer == nil then
     return nil
   end
