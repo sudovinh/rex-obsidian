@@ -95,12 +95,34 @@ describe("quickadd command", function()
     list_vault(home .. "/.config/obsidian/obsidian.json", "/notes/My Vault/")
     qa_cmd.open(run("Linux", { DISPLAY = ":0" }), "Capture Task", { { "project", "R&D" } })
     assert.same({
-      "sh",
-      "-c",
-      'nohup xdg-open "$1" >/dev/null 2>&1 &',
-      "_",
-      "obsidian://quickadd?vault=id9&choice=Capture%20Task&value-project=R%26D",
-    }, f.execs[#f.execs])
+      {
+        argv = {
+          "xdg-open",
+          "obsidian://quickadd?vault=id9&choice=Capture%20Task&value-project=R%26D",
+        },
+        opts = { detach = true },
+      },
+    }, f.starts)
+    for _, argv in ipairs(f.execs) do
+      assert.not_equal("xdg-open", argv[1])
+    end
+  end)
+
+  it("reports an xdg-open that fails to start", function()
+    helper.fake_rex({
+      exec = function(argv)
+        if argv[1] == "sh" then
+          return ok()
+        end
+      end,
+      start = function()
+        return nil, "no such file"
+      end,
+    })
+    list_vault(home .. "/.config/obsidian/obsidian.json", "/notes/My Vault")
+    assert.has_error(function()
+      qa_cmd.open(run("FreeBSD", { DISPLAY = ":0" }), "X", {})
+    end, "Could not open Obsidian: no such file")
   end)
 
   it("opens the URI with open on macOS", function()
@@ -108,6 +130,7 @@ describe("quickadd command", function()
     list_vault(home .. "/Library/Application Support/obsidian/obsidian.json", "/notes/My Vault")
     qa_cmd.open(run("Darwin"), "X", {})
     assert.same({ "open", "obsidian://quickadd?vault=id9&choice=X" }, f.execs[#f.execs])
+    assert.same({}, f.starts)
   end)
 
   it("raises when Obsidian can't be reached and logs why", function()

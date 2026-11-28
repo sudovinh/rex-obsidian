@@ -57,20 +57,21 @@ local function require_reachable(run)
   end
 end
 
--- xdg-open can wait on a cold start and be killed when the action returns.
-local function open_argv(opener, uri)
-  if opener == "xdg-open" then
-    return { "sh", "-c", 'nohup xdg-open "$1" >/dev/null 2>&1 &', "_", uri }
-  end
-  return { opener, uri }
-end
-
 -- values is a list of { name, value } pairs passed as value-<name>.
 function M.open(run, name, values)
   require_reachable(run)
   local opener = OPENERS[run.os_name]
   local vault = vault_id(run) or paths.basename(run.vault.path)
-  local res, err = fs.exec(open_argv(opener, quickadd.uri(vault, name, values)), 5)
+  local uri = quickadd.uri(vault, name, values)
+  if opener == "xdg-open" then
+    -- Detached: xdg-open can wait on a cold start, and Rex kills it when the action ends.
+    local handle, err = rex.exec.start({ opener, uri }, { detach = true })
+    if not handle then
+      error("Could not open Obsidian: " .. tostring(err), 0)
+    end
+    return
+  end
+  local res, err = fs.exec({ opener, uri }, 5)
   if not res or res.code ~= 0 then
     error("Could not open Obsidian: " .. tostring(err or res.stderr), 0)
   end

@@ -111,13 +111,22 @@ local SESSION_ARGS = {
   view = keys("session_id"),
 }
 
--- Installs a fake `rex` global. opts: env, uname, exec(argv, o), answers, session, block.
+-- Installs a fake `rex` global. opts: env, uname, exec(argv, o), start(argv, o), answers,
+-- session, block. rex.exec.start calls are recorded in fake.starts; without opts.start
+-- they return a handle.
 -- An answer of { nil, reason } makes the prompt return nil, reason. opts.session[name] is a
 -- canned result or a function(args) -> result, err; opts.block[method] likewise.
 function helper.fake_rex(opts)
   opts = opts or {}
-  local fake =
-    { execs = {}, prompts = {}, calls = {}, block_calls = {}, logs = {}, uname = opts.uname }
+  local fake = {
+    execs = {},
+    starts = {},
+    prompts = {},
+    calls = {},
+    block_calls = {},
+    logs = {},
+    uname = opts.uname,
+  }
   local answer = 0
 
   local function next_answer(t)
@@ -159,23 +168,40 @@ function helper.fake_rex(opts)
     return next_answer(t)
   end
 
-  _G.rex = {
-    exec = function(argv, o)
-      fake.execs[#fake.execs + 1] = argv
-      if opts.exec then
-        local res, err = opts.exec(argv, o)
-        if res or err then
-          return res, err
-        end
+  local function exec(argv, o)
+    fake.execs[#fake.execs + 1] = argv
+    if opts.exec then
+      local res, err = opts.exec(argv, o)
+      if res or err then
+        return res, err
       end
-      if opts.env and #argv == 1 and argv[1] == "env" then
-        return env_lines(opts.env)
+    end
+    if opts.env and #argv == 1 and argv[1] == "env" then
+      return env_lines(opts.env)
+    end
+    if opts.uname and argv[1] == "uname" and argv[2] == "-s" then
+      return canned(opts.uname .. "\n")
+    end
+    return run(argv)
+  end
+
+  -- Like Rex, rex.exec is callable and has start().
+  local exec_table = setmetatable({
+    start = function(argv, o)
+      fake.starts[#fake.starts + 1] = { argv = argv, opts = o }
+      if opts.start then
+        return opts.start(argv, o)
       end
-      if opts.uname and argv[1] == "uname" and argv[2] == "-s" then
-        return canned(opts.uname .. "\n")
-      end
-      return run(argv)
+      return { pid = 1 }
     end,
+  }, {
+    __call = function(_, argv, o)
+      return exec(argv, o)
+    end,
+  })
+
+  _G.rex = {
+    exec = exec_table,
     json = {
       encode = helper.json.encode,
       decode = function(text)
