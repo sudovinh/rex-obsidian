@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.1.1 - 2026-11-28
+
+- Fix Set Up, Capture, and New Note failing in Rex: saving rejected Rex's file modes, and
+  the "No template" choice had an empty id.
+
 ## 0.1.0 - 2026-11-28
 
 - Capture a line or a task into today's daily note or any note.

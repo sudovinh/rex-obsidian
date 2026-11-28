@@ -128,8 +128,6 @@ local function real_path(path)
   return path
 end
 
-local ENOENT = 2
-
 -- The part of an io.open error after the path.
 local function reason(err)
   return (tostring(err):gsub("^.*: ", ""))
@@ -140,10 +138,11 @@ end
 function M.replace(path, content)
   path = real_path(path)
   local name = paths.basename(path)
-  local target, open_err, code = io.open(path, "r+b")
+  -- Rex's io.open returns no errno, so a missing file is told apart by its message.
+  local target, open_err = io.open(path, "rb+")
   if target then
     target:close()
-  elseif code ~= ENOENT then
+  elseif not tostring(open_err):lower():find("no such file", 1, true) then
     return nil, name .. " can't be written: " .. reason(open_err)
   end
   local f, tmp = open_temp(paths.dirname(path))

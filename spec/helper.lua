@@ -120,6 +120,12 @@ local SESSION_ARGS = {
 -- they return a handle.
 -- An answer of { nil, reason } makes the prompt return nil, reason. opts.session[name] is a
 -- canned result or a function(args) -> result, err; opts.block[method] likewise.
+local real_open = io.open
+local REX_MODES = {}
+for _, m in ipairs({ "r", "rb", "w", "wb", "a", "ab", "r+", "rb+", "w+", "wb+", "a+", "ab+" }) do
+  REX_MODES[m] = true
+end
+
 function helper.fake_rex(opts)
   opts = opts or {}
   local fake = {
@@ -160,10 +166,13 @@ function helper.fake_rex(opts)
     end
   end
 
-  -- Real Rex raises on duplicate item ids.
+  -- Real Rex raises on empty or duplicate item ids.
   local function pick(t)
     local ids = {}
-    for _, item in ipairs(t.items or {}) do
+    for i, item in ipairs(t.items or {}) do
+      if item.id == nil or item.id == "" then
+        error("rex.ui.pick: items[" .. i .. "]: id is required")
+      end
       if ids[item.id] then
         error("duplicate item id '" .. tostring(item.id) .. "'")
       end
@@ -210,6 +219,16 @@ function helper.fake_rex(opts)
     end,
   })
 
+  -- Rex's io.open takes fewer modes than Lua's and returns no errno.
+  _G.io.open = function(path, mode)
+    mode = mode or "r"
+    if not REX_MODES[mode] then
+      error("bad argument #2 to 'open' (invalid option: " .. mode .. ")", 2)
+    end
+    local f, err = real_open(path, mode)
+    return f, err
+  end
+
   _G.rex = {
     exec = exec_table,
     json = {
@@ -253,6 +272,7 @@ end
 
 function helper.restore()
   _G.rex = nil
+  _G.io.open = real_open
 end
 
 return helper

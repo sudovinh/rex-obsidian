@@ -197,6 +197,9 @@ function M.create_titled(run, title, template_rel, folder, body)
   return rel, notice
 end
 
+-- Pick id for "No template"; Rex rejects empty ids. Real ids end in ".md".
+local NO_TEMPLATE = "none"
+
 -- Pick items for the .md files in the templates folder, or nil if there are none.
 local function template_items(run)
   local folder = run.settings.templates_folder
@@ -227,7 +230,7 @@ local function template_items(run)
     return nil
   end
   table.sort(found)
-  local items = { { id = "", title = "No template" } }
+  local items = { { id = NO_TEMPLATE, title = "No template" } }
   for _, rel in ipairs(found) do
     local text = fs.read(dir .. "/" .. rel) or ""
     items[#items + 1] = {
@@ -265,8 +268,10 @@ local function ask_template(run, ctx, args, spec)
     return ""
   end
   local id = ui.pick({ title = TITLE .. ": Template", items = items })
-  if id == nil or id == "" then
-    return id
+  if id == nil then
+    return nil
+  elseif id == NO_TEMPLATE or id == "" then
+    return ""
   end
   return paths.join(run.settings.templates_folder, id)
 end

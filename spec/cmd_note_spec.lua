@@ -189,7 +189,7 @@ describe("note commands", function()
       assert.equal("# My Idea\n2026-11-27", helper.read(vault .. "/Inbox/My Idea.md"))
       assert.equal(vault .. "/Inbox/My Idea.md", opened(f))
       local items = f.prompts[2].items
-      assert.same({ id = "", title = "No template" }, items[1])
+      assert.same({ id = "none", title = "No template" }, items[1])
       assert.same({ id = "Fancy.md", title = "Fancy", detail = "Templater" }, items[2])
       assert.same({ id = "Meeting.md", title = "Meeting" }, items[3])
     end)
