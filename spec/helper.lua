@@ -59,12 +59,16 @@ local function run(argv)
   for i, a in ipairs(argv) do
     parts[i] = shell_quote(a)
   end
-  local p = assert(io.popen(table.concat(parts, " ") .. " 2>/dev/null; echo __rc=$?", "r"))
+  local err_file = os.tmpname()
+  local cmd = table.concat(parts, " ") .. " 2>" .. shell_quote(err_file) .. "; echo __rc=$?"
+  local p = assert(io.popen(cmd, "r"))
   local out = p:read("*a")
   p:close()
+  local stderr = helper.read(err_file)
+  os.remove(err_file)
   local body, code = out:match("^(.*)__rc=(%d+)\n$")
   code = tonumber(code)
-  return { code = code, stdout = body, stderr = "", ok = code == 0, timed_out = false }
+  return { code = code, stdout = body, stderr = stderr, ok = code == 0, timed_out = false }
 end
 
 local function env_lines(env)

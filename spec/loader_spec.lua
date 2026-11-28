@@ -2,21 +2,46 @@
 -- so the test module loader in spec/helper.lua can't hide a broken path.
 local helper = require("spec.helper")
 
-local ROOT = os.getenv("PWD")
+-- The checkout this spec file lives in, wherever busted runs from.
+local function root()
+  local source = debug.getinfo(1, "S").source:gsub("^@", "")
+  local dir = source:match("^(.*)/spec/[^/]*$") or "."
+  if dir:sub(1, 1) ~= "/" then
+    local p = assert(io.popen("pwd"))
+    dir = p:read("*l") .. (dir == "." and "" or "/" .. dir:gsub("^%./", ""))
+    p:close()
+  end
+  return dir
+end
+
+local ROOT = root()
+
+local NAMES = table.concat({
+  "obsidian_capture",
+  "obsidian_task",
+  "obsidian_new",
+  "obsidian_today",
+  "obsidian_find",
+  "obsidian_save_output",
+  "obsidian_quickadd",
+  "obsidian_switch",
+  "obsidian_setup",
+}, ",")
 
 local function sh_quote(s)
   return "'" .. s:gsub("'", "'\\''") .. "'"
 end
 
--- Runs Lua code with a stub rex global; returns stdout and the exit status.
+-- Runs Lua code with a stub rex global; returns the registered action names, comma
+-- separated, and the exit status.
 local function run_lua(config_dir, code)
   local prelude = [[
-local n = 0
+local names = {}
 rex = setmetatable({
-  action = function() n = n + 1 end,
+  action = function(t) names[#names + 1] = t.name end,
 }, { __index = function() return function() end end })
 ]]
-  local script = prelude .. code .. "\nio.write(n)\n"
+  local script = prelude .. code .. "\nio.write(table.concat(names, ','))\n"
   local cmd = "REX_CONFIG="
     .. sh_quote(config_dir .. "/init.lua")
     .. " lua -e "
@@ -39,7 +64,7 @@ describe("loading", function()
         config .. "/?.lua;" .. config .. "/?/init.lua"
       )
     )
-    assert.equal("9", out)
+    assert.equal(NAMES, out)
   end)
 
   it("finds its folder when the chunk source is a bare path, as in Rex", function()
@@ -51,7 +76,7 @@ describe("loading", function()
       ("local f = io.open(%q)\nlocal src = f:read('*a')\nf:close()\n"):format(path)
         .. ("assert(loadstring(src, %q))().setup({})"):format(path)
     )
-    assert.equal("9", out)
+    assert.equal(NAMES, out)
   end)
 
   it("works from lua/ the way Amber loads it", function()
@@ -62,6 +87,6 @@ describe("loading", function()
         ROOT .. "/lua/?.lua;" .. ROOT .. "/lua/?/init.lua"
       )
     )
-    assert.equal("9", out)
+    assert.equal(NAMES, out)
   end)
 end)
