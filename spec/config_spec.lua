@@ -350,7 +350,7 @@ describe("config", function()
         },
       })
       assert.is_nil(s.daily)
-      local want = { folder = "Journal", format = "YYYY/MM-DD" }
+      local want = { folder = "Journal", format = "YYYY/MM-DD", extra = "x" }
       assert.same(want, s.vaults[1].daily)
       assert.is_nil(s.vaults[2].daily)
       assert.is_nil(s.vaults[3].daily)
@@ -383,6 +383,25 @@ describe("config", function()
       encoded = config.encode_state(config.add_vault(s, "b", "/b"))
       assert.same({ dark = true }, encoded.theme)
       assert.equal(2, #encoded.vaults)
+    end)
+
+    it("keeps unknown keys on vaults and in daily when rewriting", function()
+      local s = config.decode_state({
+        version = 1,
+        vaults = {
+          { name = "a", path = "/a", color = "red", daily = { folder = "J", week = { n = 1 } } },
+          { name = "b", path = "/b", daily = { week = 2 } },
+        },
+      })
+      local want_a =
+        { name = "a", path = "/a", color = "red", daily = { folder = "J", week = { n = 1 } } }
+      local want_b = { name = "b", path = "/b", daily = { week = 2 } }
+      assert.same({ want_a, want_b }, config.encode_state(s).vaults)
+      local added = config.encode_state(config.add_vault(s, "c", "/c"))
+      assert.same({ want_a, want_b, { name = "c", path = "/c" } }, added.vaults)
+      local renamed = config.encode_state(config.add_vault(s, "a2", "/a"))
+      want_a.name = "a2"
+      assert.same({ want_b, want_a }, renamed.vaults)
     end)
 
     it("decodes a state with no vaults", function()

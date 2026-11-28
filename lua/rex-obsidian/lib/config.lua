@@ -349,25 +349,31 @@ function M.state_path(env)
   return dir:gsub("/+$", "") .. "/rex-obsidian.json"
 end
 
+local DAILY_KEYS = { "folder", "format", "quickadd" }
+
+-- Known fields must be strings; unknown ones are kept for newer versions.
 local function clean_daily(t)
   if type(t) ~= "table" then
     return nil
   end
-  local out, any = {}, false
-  for _, key in ipairs({ "folder", "format", "quickadd" }) do
-    if type(t[key]) == "string" then
-      out[key], any = t[key], true
+  local out = copy(t)
+  for _, key in ipairs(DAILY_KEYS) do
+    if type(out[key]) ~= "string" then
+      out[key] = nil
     end
   end
-  return any and out or nil
+  return next(out) ~= nil and out or nil
 end
 
--- Entries keep an optional per-vault daily = { folder, format, quickadd }.
+-- Entries keep an optional per-vault daily = { folder, format, quickadd }, plus any
+-- fields this version doesn't know.
 local function clean_vaults(list)
   local out = {}
   for _, v in ipairs(type(list) == "table" and list or {}) do
     if type(v) == "table" and nonempty(v.name) and nonempty(v.path) then
-      out[#out + 1] = { name = v.name, path = v.path, daily = clean_daily(v.daily) }
+      local entry = copy(v)
+      entry.daily = clean_daily(v.daily)
+      out[#out + 1] = entry
     end
   end
   return out
@@ -447,20 +453,21 @@ function M.add_vault(state, name, path)
     vaults = {},
     extra = copy(state.extra),
   }
-  local daily
+  local entry = {}
   for _, v in ipairs(state.vaults or {}) do
     if v.path ~= path and v.name ~= name then
-      out.vaults[#out.vaults + 1] = { name = v.name, path = v.path, daily = copy(v.daily) }
+      out.vaults[#out.vaults + 1] = copy(v)
     else
       if v.path == path then
-        daily = copy(v.daily)
+        entry = copy(v)
       end
       if v.name == out.default then
         out.default = name
       end
     end
   end
-  out.vaults[#out.vaults + 1] = { name = name, path = path, daily = daily }
+  entry.name, entry.path = name, path
+  out.vaults[#out.vaults + 1] = entry
   out.default = out.default or name
   return out
 end
