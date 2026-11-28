@@ -46,5 +46,6 @@ actions take `title` and `template`, QuickAdd actions take `value_<name>`.
 ## Read notes
 
 Read the Markdown files directly. Saved vault paths are in `rex-obsidian.json` beside the
-user's Rex `init.lua` (usually `~/.config/rex/`); `default` names the active vault. A
+user's Rex `init.lua` (usually `~/.config/rex/`); `default` names the active vault. Paths
+under home start with `~/`; expand it before reading. A
 vault set in `setup{ vaults = ... }` in `init.lua` takes precedence over that file.
