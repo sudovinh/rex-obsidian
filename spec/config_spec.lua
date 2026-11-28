@@ -404,6 +404,56 @@ describe("config", function()
       assert.same({ want_b, want_a }, renamed.vaults)
     end)
 
+    it("expands ~ paths on read and writes paths under home as ~", function()
+      local s = config.decode_state({
+        version = 1,
+        vaults = {
+          { name = "a", path = "~/Notes/" },
+          { name = "b", path = "/srv/notes" },
+          { name = "c", path = "/Users/me/Work" },
+        },
+      }, "/Users/me")
+      assert.same(
+        { "/Users/me/Notes", "/srv/notes", "/Users/me/Work" },
+        { s.vaults[1].path, s.vaults[2].path, s.vaults[3].path }
+      )
+      local encoded = config.encode_state(s, "/Users/me")
+      assert.same(
+        { "~/Notes", "/srv/notes", "~/Work" },
+        { encoded.vaults[1].path, encoded.vaults[2].path, encoded.vaults[3].path }
+      )
+      assert.equal("/Users/me/Notes", s.vaults[1].path)
+    end)
+
+    it("finds a saved ~ vault by its full path when added again", function()
+      local s = config.decode_state({
+        version = 1,
+        vaults = { { name = "a", path = "~/Notes", daily = { folder = "J" } } },
+      }, "/Users/me")
+      local added = config.add_vault(s, "a", "/Users/me/Notes")
+      assert.equal(1, #added.vaults)
+      assert.same({ folder = "J" }, added.vaults[1].daily)
+    end)
+
+    it("renames duplicate vault names instead of dropping them", function()
+      local s = config.decode_state({
+        version = 1,
+        default = "a",
+        vaults = {
+          { name = "a", path = "/a" },
+          { name = "a", path = "/b" },
+          { name = "a 2", path = "/c" },
+          { name = "a", path = "/d" },
+        },
+      })
+      local names = {}
+      for i, v in ipairs(s.vaults) do
+        names[i] = v.name .. "=" .. v.path
+      end
+      assert.same({ "a=/a", "a 3=/b", "a 2=/c", "a 4=/d" }, names)
+      assert.equal("a", s.default)
+    end)
+
     it("decodes a state with no vaults", function()
       local s = config.decode_state({ version = 1 })
       assert.same({}, s.vaults)

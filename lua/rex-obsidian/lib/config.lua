@@ -370,16 +370,45 @@ end
 
 -- Entries keep an optional per-vault daily = { folder, format, quickadd }, plus any
 -- fields this version doesn't know.
-local function clean_vaults(list)
+-- Valid vault entries. With home, ~ paths are expanded (reading) or paths under home are
+-- written as ~ (writing), so the state file works on any machine with the same layout.
+local function clean_vaults(list, home, map)
   local out = {}
   for _, v in ipairs(type(list) == "table" and list or {}) do
     if type(v) == "table" and nonempty(v.name) and nonempty(v.path) then
       local entry = copy(v)
       entry.daily = clean_daily(v.daily)
+      if home and map then
+        entry.path = map(entry.path, home)
+      end
       out[#out + 1] = entry
     end
   end
   return out
+end
+
+local function expand(p, home)
+  return paths.normalize(paths.expand(p, home))
+end
+
+-- A hand-edited file can repeat a name; later ones get " 2", " 3", ... like Set Up.
+local function unique_names(vaults)
+  local taken, seen = {}, {}
+  for _, v in ipairs(vaults) do
+    taken[v.name] = true
+  end
+  for _, v in ipairs(vaults) do
+    if seen[v.name] then
+      local n = 2
+      while taken[v.name .. " " .. n] do
+        n = n + 1
+      end
+      v.name = v.name .. " " .. n
+      taken[v.name] = true
+    end
+    seen[v.name] = true
+  end
+  return vaults
 end
 
 local function has_name(vaults, name)
@@ -405,7 +434,8 @@ local function extra_keys(tbl)
   return out
 end
 
-function M.decode_state(tbl)
+-- home (optional) expands ~ in vault paths.
+function M.decode_state(tbl, home)
   if type(tbl) ~= "table" then
     return nil, "it is not a JSON object"
   end
@@ -415,7 +445,7 @@ function M.decode_state(tbl)
   if tbl.version > STATE_VERSION then
     return nil, "it is from a newer version (" .. tbl.version .. ")"
   end
-  local vaults = clean_vaults(tbl.vaults)
+  local vaults = unique_names(clean_vaults(tbl.vaults, home, expand))
   local default = nonempty(tbl.default) and tbl.default or nil
   if default and not has_name(vaults, default) then
     default = nil
@@ -429,11 +459,12 @@ function M.decode_state(tbl)
   }
 end
 
-function M.encode_state(state)
+-- home (optional) writes vault paths under it as ~/...
+function M.encode_state(state, home)
   local out = copy(state.extra) or {}
   out.version = STATE_VERSION
   out.default = state.default
-  out.vaults = clean_vaults(state.vaults)
+  out.vaults = clean_vaults(state.vaults, home, paths.collapse)
   out.editor = state.editor and copy(state.editor) or nil
   return out
 end

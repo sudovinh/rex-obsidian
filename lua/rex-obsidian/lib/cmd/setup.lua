@@ -216,7 +216,7 @@ function M.save(env, state)
   local file = config.state_path(env)
   local ok, err = fs.mkdir_p(paths.dirname(file))
   if ok then
-    ok, err = fs.replace(file, rex.json.encode(config.encode_state(state)))
+    ok, err = fs.replace(file, rex.json.encode(config.encode_state(state, env.HOME)))
   end
   if not ok then
     error("Could not save " .. file .. ": " .. tostring(err), 0)

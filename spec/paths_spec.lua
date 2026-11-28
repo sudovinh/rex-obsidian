@@ -42,6 +42,16 @@ describe("paths", function()
     assert.equal("/abs", paths.expand("/abs", "/Users/me"))
   end)
 
+  it("collapses home to ~", function()
+    assert.equal("~/Notes", paths.collapse("/Users/me/Notes", "/Users/me"))
+    assert.equal("~/Notes", paths.collapse("/Users/me/Notes", "/Users/me/"))
+    assert.equal("~", paths.collapse("/Users/me", "/Users/me"))
+    assert.equal("/Users/meg/Notes", paths.collapse("/Users/meg/Notes", "/Users/me"))
+    assert.equal("/srv/notes", paths.collapse("/srv/notes", "/"))
+    assert.equal("/srv/notes", paths.collapse("/srv/notes", nil))
+    assert.equal("/srv/notes", paths.collapse("/srv/notes", ""))
+  end)
+
   it("finds an available name like Obsidian", function()
     local taken = { ["/v/Idea.md"] = true, ["/v/Idea 1.md"] = true }
     local function exists(p)
