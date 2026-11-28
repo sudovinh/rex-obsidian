@@ -125,6 +125,27 @@ describe("quickadd command", function()
     end, "Could not open Obsidian: no such file")
   end)
 
+  it("reports an xdg-open that exits with an error, such as no obsidian:// handler", function()
+    helper.fake_rex({
+      exec = function(argv)
+        if argv[1] == "sh" then
+          return ok()
+        end
+      end,
+      start = function()
+        return {
+          wait = function()
+            return { code = 4, ok = false, stdout = "", stderr = "no handler" }
+          end,
+        }
+      end,
+    })
+    list_vault(home .. "/.config/obsidian/obsidian.json", "/notes/My Vault")
+    assert.has_error(function()
+      qa_cmd.open(run("Linux", { DISPLAY = ":0" }), "X", {})
+    end, "Could not open Obsidian: xdg-open exited 4: no handler")
+  end)
+
   it("opens the URI with open on macOS", function()
     local f = fake({ "open" })
     list_vault(home .. "/Library/Application Support/obsidian/obsidian.json", "/notes/My Vault")

@@ -65,9 +65,17 @@ function M.open(run, name, values)
   local uri = quickadd.uri(vault, name, values)
   if opener == "xdg-open" then
     -- Detached: xdg-open can wait on a cold start, and Rex kills it when the action ends.
+    -- It fails fast when nothing handles obsidian://, so a short wait catches that.
     local handle, err = rex.exec.start({ opener, uri }, { detach = true })
     if not handle then
       error("Could not open Obsidian: " .. tostring(err), 0)
+    end
+    local res = handle:wait(2)
+    if res and res.code ~= 0 then
+      error(
+        "Could not open Obsidian: xdg-open exited " .. tostring(res.code) .. ": " .. res.stderr,
+        0
+      )
     end
     return
   end

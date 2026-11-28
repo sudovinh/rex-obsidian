@@ -196,7 +196,13 @@ function helper.fake_rex(opts)
       if opts.start then
         return opts.start(argv, o)
       end
-      return { pid = 1 }
+      -- Still running when waited on, like a GUI opener.
+      return {
+        pid = 1,
+        wait = function()
+          return nil, "timeout"
+        end,
+      }
     end,
   }, {
     __call = function(_, argv, o)

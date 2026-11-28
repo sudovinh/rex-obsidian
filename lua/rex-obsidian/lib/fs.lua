@@ -193,6 +193,8 @@ function M.create(path, content)
   local written, write_err = f:write(content)
   local closed, close_err = f:close()
   if not written or not closed then
+    -- It was empty when opened, so nothing of the user's is lost.
+    os.remove(path)
     return nil,
       "could not write " .. paths.basename(path) .. ": " .. tostring(write_err or close_err)
   end
