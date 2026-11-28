@@ -96,22 +96,32 @@ local function vault_name(state, path)
   return name
 end
 
-local function ask_editor(env)
+-- Asks for the editor command as a list of words; {} means none. nil if cancelled.
+-- Starts with the saved one; else empty, so accepting keeps the fallback instead of
+-- saving today's $VISUAL or $EDITOR.
+function M.ask_editor(env, saved, title)
   local function set(v)
     return v ~= nil and v ~= ""
   end
-  -- Starts empty: accepting it keeps the fallback instead of saving today's value.
   local placeholder = "Leave empty to use $VISUAL, $EDITOR, or vi"
   local now = set(env.VISUAL) and env.VISUAL or set(env.EDITOR) and env.EDITOR
   if now then
     placeholder = placeholder .. " (now: " .. now .. ")"
   end
-  local answer = ui.input({ title = TITLE .. ": Editor", placeholder = placeholder })
+  local answer = ui.input({
+    title = title or (TITLE .. ": Editor"),
+    placeholder = placeholder,
+    value = saved and table.concat(saved, " ") or nil,
+  })
   if answer == nil then
     return nil
   end
+  return M.split(answer)
+end
+
+function M.split(command)
   local argv = {}
-  for word in answer:gmatch("%S+") do
+  for word in command:gmatch("%S+") do
     argv[#argv + 1] = word
   end
   return argv
@@ -237,7 +247,7 @@ function M.run(opts, ctx, sys)
   if not path then
     return nil
   end
-  local editor = ask_editor(sys.env)
+  local editor = M.ask_editor(sys.env, state.editor)
   if not editor then
     return nil
   end

@@ -1,6 +1,7 @@
 -- rex-obsidian: Obsidian notes from Rex. Call setup{} from your Rex init.lua.
 local capture = require("rex-obsidian.lib.cmd.capture")
 local config = require("rex-obsidian.lib.config")
+local editor_cmd = require("rex-obsidian.lib.cmd.editor")
 local find = require("rex-obsidian.lib.cmd.find")
 local note = require("rex-obsidian.lib.cmd.note")
 local output = require("rex-obsidian.lib.cmd.output")
@@ -10,7 +11,7 @@ local switch = require("rex-obsidian.lib.cmd.switch")
 
 local M = {}
 
-M.version = "0.1.0"
+M.version = "0.1.2"
 
 local CATEGORY = "Obsidian"
 local TEXT = { text = "string?" }
@@ -87,6 +88,14 @@ local function builtins(cfg)
       { vault = "string?" },
       function(ctx, args)
         return switch.run(cfg, ctx, args)
+      end,
+    },
+    {
+      "obsidian_editor",
+      "Obsidian: Set Editor…",
+      { editor = "string?" },
+      function(ctx, args)
+        return editor_cmd.run(cfg, ctx, args)
       end,
     },
     {

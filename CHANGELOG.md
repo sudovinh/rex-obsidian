@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.1.2 - 2026-11-28
+
+- Set Editor changes the saved editor without running Set Up again.
+- Set Up starts the editor field with the saved editor.
+
 ## 0.1.1 - 2026-11-28
 
 - Fix Set Up, Capture, and New Note failing in Rex: saving rejected Rex's file modes, and

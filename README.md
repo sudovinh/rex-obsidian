@@ -71,8 +71,9 @@ Run **Obsidian: Set Up…** from the palette. Any other action starts it when no
 set. It asks for:
 
 1. A vault. Vaults Obsidian knows about are listed; you can also type a folder path.
-2. The editor command, such as `nvim`. The field starts empty; leave it empty to use
-   `$VISUAL`, then `$EDITOR`, then `vi`, whatever they are set to when a note opens.
+2. The editor command, such as `nvim`. The field starts with the saved editor, else
+   empty; leave it empty to use `$VISUAL`, then `$EDITOR`, then `vi`, whatever they are
+   set to when a note opens. Change it later with Set Editor.
 3. Daily note settings, only if the vault has neither core Daily Notes nor Periodic
    Notes turned on.
 
@@ -86,7 +87,7 @@ Daily settings entered here are saved for that vault and keep applying, even if 
 turn on Daily Notes in Obsidian. Run Set Up again on the vault to update them.
 
 If `setup{ vaults = ... }` is set, the state file's vaults are ignored and Set Up and
-Switch Vault refuse to run.
+Switch Vault refuse to run. Likewise, `setup{ editor = ... }` makes Set Editor refuse.
 
 ## Actions
 
@@ -105,6 +106,7 @@ not a prompt, so Find and Set Up only run from a Rex app.
 | `obsidian_save_output` Save Pane Output… | `title` | Saves the last lines of the focused terminal pane as a note. Does not open it. |
 | `obsidian_quickadd` QuickAdd… | `choice`, `value_<name>` | Runs a QuickAdd choice in Obsidian. |
 | `obsidian_switch` Switch Vault… | `vault` | Sets the default vault. From the command line, `vault=<name>` is required. |
+| `obsidian_editor` Set Editor… | `editor` | Sets the editor for all vaults; empty clears it. From the command line, `editor=<command>` is required. |
 | `obsidian_setup` Set Up… | | First-run setup. Needs a Rex app. |
 
 Notes:

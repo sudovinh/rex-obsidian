@@ -11,6 +11,7 @@ local BUILTIN = {
   { "obsidian_save_output", "Obsidian: Save Pane Output…" },
   { "obsidian_quickadd", "Obsidian: QuickAdd…" },
   { "obsidian_switch", "Obsidian: Switch Vault…" },
+  { "obsidian_editor", "Obsidian: Set Editor…" },
   { "obsidian_setup", "Obsidian: Set Up…" },
 }
 
