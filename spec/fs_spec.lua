@@ -132,6 +132,24 @@ describe("fs", function()
       assert.is_true(rex.exec({ "test", "-L", dir .. "/sub/mid.md" }).ok)
     end)
 
+    it("resolves .. in a link from the folder's real location without realpath", function()
+      helper.fake_rex({
+        exec = function(argv)
+          if argv[1] == "realpath" then
+            return { code = 127, ok = false, stdout = "", stderr = "realpath: not found" }
+          end
+        end,
+      })
+      rex.exec({ "mkdir", "-p", dir .. "/disk/Notes", dir .. "/disk/shared" })
+      helper.write(dir .. "/disk/shared/real.md", "old")
+      rex.exec({ "ln", "-s", "disk/Notes", dir .. "/Notes" })
+      rex.exec({ "ln", "-s", "../shared/real.md", dir .. "/disk/Notes/link.md" })
+      assert.is_true(fs.replace(dir .. "/Notes/link.md", "new"))
+      assert.equals("new", helper.read(dir .. "/disk/shared/real.md"))
+      assert.is_false(fs.exists(dir .. "/shared/real.md"))
+      assert.is_true(rex.exec({ "test", "-L", dir .. "/disk/Notes/link.md" }).ok)
+    end)
+
     it("writes a new note when realpath is missing", function()
       helper.fake_rex({
         exec = function(argv)
