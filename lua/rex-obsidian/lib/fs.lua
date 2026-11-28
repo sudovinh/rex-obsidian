@@ -4,7 +4,7 @@ local notes = require("rex-obsidian.lib.notes")
 
 local M = {}
 
-math.randomseed(os.time() + math.floor(os.clock() * 1e6))
+local seeded = false
 
 local function random_name()
   return string.format(
@@ -17,6 +17,11 @@ end
 
 -- Opens a fresh temp file in dir; tries a few names so none is reused.
 local function open_temp(dir)
+  -- Seeded here rather than at load so loading this module leaves math.random alone.
+  if not seeded then
+    math.randomseed(os.time() + math.floor(os.clock() * 1e6))
+    seeded = true
+  end
   local err
   for _ = 1, 5 do
     local tmp = dir .. "/" .. random_name()

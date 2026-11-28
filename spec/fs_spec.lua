@@ -115,6 +115,20 @@ describe("fs", function()
     end)
   end)
 
+  describe("temp names", function()
+    it("seeds the random generator on first use, not at load", function()
+      local seed = stub(math, "randomseed")
+      package.loaded["rex-obsidian.lib.fs"] = nil
+      local fresh = require("rex-obsidian.lib.fs")
+      assert.stub(seed).was_not_called()
+      assert.is_true(fresh.replace(dir .. "/a.md", "a"))
+      assert.is_true(fresh.replace(dir .. "/b.md", "b"))
+      assert.stub(seed).was_called(1)
+      seed:revert()
+      package.loaded["rex-obsidian.lib.fs"] = fs
+    end)
+  end)
+
   describe("create", function()
     it("refuses to overwrite", function()
       local path = dir .. "/sub/Note.md"
