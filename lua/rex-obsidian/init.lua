@@ -11,7 +11,7 @@ local switch = require("rex-obsidian.lib.cmd.switch")
 
 local M = {}
 
-M.version = "0.1.2"
+M.version = "0.1.3"
 
 local CATEGORY = "Obsidian"
 local TEXT = { text = "string?" }

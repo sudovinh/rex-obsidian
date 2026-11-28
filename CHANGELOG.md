@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.3 - 2026-11-28
+
+- Agent skill in `skills/rex-obsidian/` so coding agents can capture and create notes.
+
 ## 0.1.2 - 2026-11-28
 
 - Set Editor changes the saved editor without running Set Up again.
