@@ -7,6 +7,8 @@ Create and open Obsidian notes from the Rex command palette.
 It reads and writes the Markdown files in your vault directly, so Obsidian does not need
 to be running. Only QuickAdd and Templater need Obsidian.
 
+![Capturing, opening today's note, and creating and finding a note from the Rex palette](assets/demo.gif)
+
 ## Install
 
 Requires a macOS, Linux, or FreeBSD Rex server. The plugin runs on the server, so the
