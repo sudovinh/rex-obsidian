@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.1.0 - unreleased
+## 0.1.0 - 2026-11-28
 
 - Capture a line or a task into today's daily note or any note.
 - New Note, Today, and Find Note, opened in your editor in a float, split, or tab.
@@ -11,3 +11,4 @@
 - Reads Daily Notes, Templates, Periodic Notes, Templater, and QuickAdd settings from
   the vault.
 - `require("rex-obsidian").version` reports the plugin version.
+- Installs with git into any folder under the Rex config directory, or with Amber.

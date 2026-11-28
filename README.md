@@ -9,14 +9,18 @@ to be running. Only QuickAdd and Templater need Obsidian.
 
 ## Install
 
-Clone into your Rex config directory. The folder must be named `rex-obsidian`, since
-the plugin loads its own files by that name:
+Requires a macOS, Linux, or FreeBSD Rex server. The plugin runs on the server, so the
+vault must be on that machine.
+
+### With git
+
+Clone into your Rex config directory:
 
 ```sh
 git clone https://github.com/sudovinh/rex-obsidian ~/.config/rex/rex-obsidian
 ```
 
-Add this to `~/.config/rex/init.lua`, then reload the config:
+Add this to `~/.config/rex/init.lua`, then run `rex config reload`:
 
 ```lua
 local ok, obsidian = pcall(require, "rex-obsidian")
@@ -27,9 +31,34 @@ else
 end
 ```
 
-If the actions don't appear, check `rex server logs` for the error.
+Any folder under the config directory works. For `~/.config/rex/plugins/rex-obsidian`,
+require `"plugins.rex-obsidian"`. Update with `git pull`.
 
-Requires a macOS, Linux, or FreeBSD Rex server.
+### With Amber
+
+With [Amber](https://github.com/rawnly/amber), add the plugin to your spec and install it:
+
+```lua
+amber.setup({
+  plugins = {
+    { "sudovinh/rex-obsidian", version = "^0.1.0", opts = {} },
+  },
+})
+```
+
+```sh
+amber install sudovinh/rex-obsidian
+```
+
+`opts` is the table described under [Options](#options).
+
+### If the actions don't appear
+
+Run your config as a script. It prints load errors that a reload hides:
+
+```sh
+rex do ~/.config/rex/init.lua --action obsidian_today
+```
 
 ## First run
 
@@ -241,7 +270,7 @@ one action from it:
 
 ```lua
 -- try.lua
-package.path = "/path/to/parent/?.lua;/path/to/parent/?/init.lua;" .. package.path
+package.path = "/path/to/rex-obsidian/lua/?.lua;/path/to/rex-obsidian/lua/?/init.lua;" .. package.path
 require("rex-obsidian").setup{ vaults = { { name = "test", path = "/path/to/a/copy" } } }
 ```
 
@@ -249,8 +278,10 @@ require("rex-obsidian").setup{ vaults = { { name = "test", path = "/path/to/a/co
 rex do ./try.lua --action obsidian_capture text=hello
 ```
 
-`/path/to/parent` is the directory that holds the `rex-obsidian` checkout. Use a copy of
-a vault, not your real one.
+Use a copy of a vault, not your real one.
+
+The code lives in `lua/rex-obsidian/`, the layout Amber loads. The root `init.lua` only
+adds `lua/` to `package.path` for plain clones.
 
 ## License
 
