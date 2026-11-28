@@ -105,8 +105,11 @@ function M.ensure_daily(run)
     if not tpl then
       return nil, "Daily template " .. daily.template .. ": " .. tpl_err
     end
-    content, notice =
-      template_body(tpl, { title = paths.stem(rel), now = run.now }, daily_templater(rel))
+    content, notice = template_body(
+      tpl,
+      { title = paths.stem(rel), now = run.now, daily_format = daily.format },
+      daily_templater(rel)
+    )
     if not content then
       return nil, "Daily template " .. daily.template .. " not found."
     end

@@ -47,6 +47,21 @@ local function at_noon(t, days)
   return os.date("*t", os.time({ year = t.year, month = t.month, day = t.day + days, hour = 12 }))
 end
 
+-- The same time of day, n days later (earlier when negative).
+function M.add_days(t, n)
+  return os.date(
+    "*t",
+    os.time({
+      year = t.year,
+      month = t.month,
+      day = t.day + n,
+      hour = t.hour,
+      min = t.min,
+      sec = t.sec,
+    })
+  )
+end
+
 function M.now()
   return os.date("*t")
 end

@@ -93,6 +93,16 @@ describe("note commands", function()
       assert.equal("Q:2026.md", note.daily_path(run))
     end)
 
+    it("fills a daily template's dates in the daily format", function()
+      fake({})
+      helper.write(vault .. "/T/Daily.md", "{{date}} < {{tomorrow}}, after {{yesterday}}")
+      note.today(opts({ daily = { format = "DD.MM.YYYY", template = "T/Daily" } }), {})
+      assert.equal(
+        "27.11.2026 < 28.11.2026, after 26.11.2026",
+        helper.read(vault .. "/27.11.2026.md")
+      )
+    end)
+
     it("creates a Templater daily note empty, opens it, then says why", function()
       local f = fake({})
       helper.write(vault .. "/T/Daily.md", "<% tp.date.now() %>")

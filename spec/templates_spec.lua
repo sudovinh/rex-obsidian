@@ -17,6 +17,26 @@ describe("templates", function()
     assert.equal("27/11 9:03 AM", tpl.render("{{date}} {{time}}", v))
   end)
 
+  it("renders daily templates with the daily format", function()
+    local v = { title = "27 Nov", now = now, daily_format = "DD MMM", date_format = "YYYY" }
+    assert.equal(
+      "27 Nov | 26 Nov | 28 Nov | 2026 | 09:03",
+      tpl.render("{{date}} | {{yesterday}} | {{Tomorrow}} | {{date:YYYY}} | {{time}}", v)
+    )
+  end)
+
+  it("crosses month and year ends for yesterday and tomorrow", function()
+    local eve = os.date("*t", os.time({ year = 2026, month = 12, day = 31, hour = 23, min = 59 }))
+    assert.equal(
+      "2026-12-30 2027-01-01",
+      tpl.render("{{yesterday}} {{tomorrow}}", { now = eve, daily_format = "YYYY-MM-DD" })
+    )
+  end)
+
+  it("leaves yesterday and tomorrow alone outside daily notes", function()
+    assert.equal("{{yesterday}} {{tomorrow}}", tpl.render("{{yesterday}} {{tomorrow}}", daily))
+  end)
+
   it("leaves unknown braces and spaced names alone", function()
     assert.equal("{{foo}} {{ date }} {{VALUE}}", tpl.render("{{foo}} {{ date }} {{VALUE}}", daily))
   end)
