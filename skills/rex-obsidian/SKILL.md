@@ -19,7 +19,7 @@ prompt.
 | Add a task | `rex do obsidian_task text="Review the Q3 reading list"` |
 | Create a note and open it | `rex do obsidian_new title="Project kickoff"`, plus `template=Meeting` for a template |
 | Open today's daily note | `rex do obsidian_today` |
-| Save the focused pane's recent output | `rex do obsidian_save_output title="Build log"` |
+| Save a terminal pane's recent output as a note | `rex do obsidian_save_output title="Build log"` |
 | Run a QuickAdd choice in Obsidian | `rex do obsidian_quickadd choice="Capture Task" value_project=Rex` |
 | Set the default vault | `rex do obsidian_switch vault=<name>` |
 | Set the editor notes open in | `rex do obsidian_editor editor="nvim"` |
@@ -32,8 +32,9 @@ actions take `title` and `template`, QuickAdd actions take `value_<name>`.
 
 - `obsidian_new` and `obsidian_today` open an editor pane in the user's Rex window. Run
   them when the user wants the note in front of them; to only write, use capture.
-- `obsidian_save_output` writes terminal text as-is into a vault that is often synced.
-  Check the pane for secrets first.
+- `obsidian_save_output` saves the pane it runs from when that is a terminal, else the
+  focused pane, so run from your own pane it may save your own output. It writes the
+  text as-is into a vault that is often synced; check for secrets first.
 - `rex do` turns `true`, `1.10`, or `1e3` into booleans and numbers. For exact text,
   pass JSON: `rex do obsidian_capture --args '{"text":"1.10"}'`.
 - `No vault is configured. Run Obsidian: Set Up.` means first-run setup is pending.
