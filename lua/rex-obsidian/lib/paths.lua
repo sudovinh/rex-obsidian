@@ -111,4 +111,9 @@ function M.with_md(p)
   return p .. ".md"
 end
 
+-- Whether p names a Markdown note once with_md has added any missing extension.
+function M.is_markdown(p)
+  return M.with_md(p):lower():sub(-3) == ".md"
+end
+
 return M

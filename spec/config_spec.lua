@@ -127,12 +127,12 @@ describe("config", function()
         "error: capture.format must be a string containing {{text}}",
         "error: capture.heading must be a Markdown heading like '## Log'",
         "error: capture.position must be end or start",
-        'error: capture.target must be "daily" or a note path',
+        'error: capture.target must be "daily" or a Markdown note path',
       }, logs)
     end)
 
-    it("rejects empty and folder capture targets", function()
-      for _, target in ipairs({ "", "/", "Work/" }) do
+    it("rejects empty, folder, and non-Markdown capture targets", function()
+      for _, target in ipairs({ "", "/", "Work/", "Board.canvas", "Tasks.BASE" }) do
         logs = {}
         local c = config.validate({
           capture = { target = target },
@@ -141,8 +141,8 @@ describe("config", function()
         assert.equal("daily", c.capture.target)
         assert.equal(0, #c.actions)
         assert.same({
-          'error: capture.target must be "daily" or a note path',
-          "error: action 'a': capture.target must be \"daily\" or a note path",
+          'error: capture.target must be "daily" or a Markdown note path',
+          "error: action 'a': capture.target must be \"daily\" or a Markdown note path",
         }, logs)
       end
     end)

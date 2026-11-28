@@ -1,4 +1,6 @@
 -- Validates setup{} options and handles the state file shape. Pure: no io.
+local paths = require("rex-obsidian.lib.paths")
+
 local M = {}
 
 local STATE_VERSION = 1
@@ -91,17 +93,18 @@ end
 local FLOAT_MSG = "must be { x, y, w, h }, numbers from 0 to 1, fitting the screen"
 local HEADING_MSG = "must be a Markdown heading like '## Log'"
 
--- A note path, not empty or a folder; a leading "/" is the vault root.
+-- A Markdown note path, not empty or a folder; a leading "/" is the vault root.
+-- "daily" passes as a note path too.
 local function is_target(v)
   if type(v) ~= "string" then
     return false
   end
   local path = v:gsub("^/+", "")
-  return path ~= "" and path:sub(-1) ~= "/"
+  return path ~= "" and path:sub(-1) ~= "/" and paths.is_markdown(path)
 end
 
 local CAPTURE = {
-  target = { is_target, 'must be "daily" or a note path', "daily" },
+  target = { is_target, 'must be "daily" or a Markdown note path', "daily" },
   heading = { is_heading, HEADING_MSG },
   position = { one_of("end", "start"), "must be end or start", "end" },
   format = { is_format, "must be a string containing {{text}}", "- {{time}} {{text}}" },

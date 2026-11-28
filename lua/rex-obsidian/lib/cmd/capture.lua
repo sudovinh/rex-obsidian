@@ -53,6 +53,10 @@ local function check_target(run, target)
     return
   end
   local rel = paths.with_md(target)
+  -- Appending a line would break a canvas or base file's JSON.
+  if not paths.is_markdown(rel) then
+    error("Capture target " .. rel .. " must be a Markdown note.", 0)
+  end
   local abs, err = paths.resolve(run.vault.path, rel)
   if not abs then
     error("Capture target " .. rel .. ": " .. err, 0)
