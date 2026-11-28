@@ -137,6 +137,15 @@ describe("note commands", function()
       assert.equal(0, count(f.calls, "new_layer"))
     end)
 
+    it("refuses daily.quickadd when QuickAdd is turned off", function()
+      local f = fake({})
+      assert.has_error(function()
+        note.today(opts({ quickadd = false, daily = { quickadd = "Open Daily" } }), {})
+      end, "QuickAdd is turned off in setup{}.")
+      assert.is_false(exists(vault .. "/2026-11-27.md"))
+      assert.equal(0, count(f.calls, "new_layer"))
+    end)
+
     it("hands off to QuickAdd even when today's note exists", function()
       local f = fake({}, {
         uname = "Darwin",

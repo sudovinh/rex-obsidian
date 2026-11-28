@@ -130,7 +130,11 @@ function M.today(opts, ctx)
   local qa = run.settings.daily.quickadd
   if qa then
     -- Required here: the QuickAdd command is only needed for this hand-off.
-    require("rex-obsidian.lib.cmd.quickadd").open(run, qa, {})
+    local quickadd = require("rex-obsidian.lib.cmd.quickadd")
+    if opts.quickadd == false then
+      error(quickadd.DISABLED, 0)
+    end
+    quickadd.open(run, qa, {})
     return
   end
   local rel, err, notice = M.ensure_daily(run)
