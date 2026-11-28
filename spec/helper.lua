@@ -4,14 +4,14 @@ package.loaded["spec.helper"] = helper
 
 helper.json = require("dkjson")
 
--- "rex-obsidian" -> ./init.lua, "rex-obsidian.x.y" -> ./x/y.lua
+-- "rex-obsidian" -> lua/rex-obsidian/init.lua, "rex-obsidian.x.y" -> lua/rex-obsidian/x/y.lua
 table.insert(package.loaders, 2, function(name)
   local rest = name:match("^rex%-obsidian%.(.+)$")
   local path
   if name == "rex-obsidian" then
-    path = "./init.lua"
+    path = "./lua/rex-obsidian/init.lua"
   elseif rest then
-    path = "./" .. rest:gsub("%.", "/") .. ".lua"
+    path = "./lua/rex-obsidian/" .. rest:gsub("%.", "/") .. ".lua"
   else
     return nil
   end

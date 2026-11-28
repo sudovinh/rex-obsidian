@@ -1,146 +1,15 @@
--- rex-obsidian: Obsidian notes from Rex. Call setup{} from your Rex init.lua.
-local capture = require("rex-obsidian.lib.cmd.capture")
-local config = require("rex-obsidian.lib.config")
-local find = require("rex-obsidian.lib.cmd.find")
-local note = require("rex-obsidian.lib.cmd.note")
-local output = require("rex-obsidian.lib.cmd.output")
-local quickadd_cmd = require("rex-obsidian.lib.cmd.quickadd")
-local setup_cmd = require("rex-obsidian.lib.cmd.setup")
-local switch = require("rex-obsidian.lib.cmd.switch")
-
-local M = {}
-
-M.version = "0.1.0"
-
-local CATEGORY = "Obsidian"
-local TEXT = { text = "string?" }
-local NEW = { title = "string?", template = "string?" }
--- No listed properties: Rex's KEY=VALUE parser then passes choice and any
--- value_<name> through, typed by how each value is written.
-local QUICKADD = { type = "object" }
-
-local function log(level, msg)
-  rex.log(level, "rex-obsidian: " .. msg)
+-- Entry point for a plain git clone. The plugin lives in lua/rex-obsidian/ (the layout
+-- plugin managers such as Amber expect); this file puts lua/ on package.path so the
+-- clone works from any folder, e.g. ~/.config/rex/rex-obsidian or plugins/rex-obsidian.
+-- Rex reports the chunk source as a bare path; standard Lua prefixes it with "@".
+local source = (debug.getinfo(1, "S").source:gsub("^@", ""))
+local dir = source:match("^(.+)[/\\]init%.lua$")
+if not dir then
+  error("rex-obsidian: can't find its own folder from " .. source, 0)
 end
-
-local function builtins(cfg)
-  return {
-    {
-      "obsidian_capture",
-      "Obsidian: Capture…",
-      TEXT,
-      function(ctx, args)
-        return capture.run(cfg, ctx, args)
-      end,
-    },
-    {
-      "obsidian_task",
-      "Obsidian: Capture Task…",
-      TEXT,
-      function(ctx, args)
-        return capture.task(cfg, ctx, args)
-      end,
-    },
-    {
-      "obsidian_new",
-      "Obsidian: New Note…",
-      NEW,
-      function(ctx, args)
-        return note.new(cfg, ctx, args)
-      end,
-    },
-    {
-      "obsidian_today",
-      "Obsidian: Today",
-      nil,
-      function(ctx)
-        return note.today(cfg, ctx)
-      end,
-    },
-    {
-      "obsidian_find",
-      "Obsidian: Find Note…",
-      nil,
-      function(ctx)
-        return find.run(cfg, ctx)
-      end,
-    },
-    {
-      "obsidian_save_output",
-      "Obsidian: Save Pane Output…",
-      { title = "string?" },
-      function(ctx, args)
-        return output.run(cfg, ctx, args)
-      end,
-    },
-    {
-      "obsidian_quickadd",
-      "Obsidian: QuickAdd…",
-      QUICKADD,
-      function(ctx, args)
-        return quickadd_cmd.run(cfg, ctx, args)
-      end,
-    },
-    {
-      "obsidian_switch",
-      "Obsidian: Switch Vault…",
-      { vault = "string?" },
-      function(ctx, args)
-        return switch.run(cfg, ctx, args)
-      end,
-    },
-    {
-      "obsidian_setup",
-      "Obsidian: Set Up…",
-      nil,
-      function(ctx)
-        return setup_cmd.run(cfg, ctx)
-      end,
-    },
-  }
+local lua_dir = dir .. "/lua"
+local entry = lua_dir .. "/?.lua;" .. lua_dir .. "/?/init.lua;"
+if not package.path:find(entry, 1, true) then
+  package.path = entry .. package.path
 end
-
--- args and run for one validated custom action.
-local function custom(cfg, a)
-  if a.capture then
-    return TEXT,
-      function(ctx, args)
-        return capture.run(cfg, ctx, args, a.capture, a.vault, a.title)
-      end
-  elseif a.new then
-    return NEW, function(ctx, args)
-      return note.new(cfg, ctx, args, a.new, a.vault)
-    end
-  end
-  return QUICKADD,
-    function(ctx, args)
-      return quickadd_cmd.run_named(cfg, ctx, a.quickadd, a.vault, args)
-    end
-end
-
-local function register(name, title, args, run)
-  rex.action({
-    name = name,
-    title = title,
-    category = CATEGORY,
-    args = args,
-    run = function(ctx, given)
-      return run(ctx or {}, given or {})
-    end,
-  })
-end
-
--- Validates opts (problems are logged, never raised) and registers every action.
-function M.setup(opts)
-  local cfg = config.validate(opts, log)
-  for _, b in ipairs(builtins(cfg)) do
-    if b[1] ~= "obsidian_quickadd" or cfg.quickadd ~= false then
-      register(b[1], b[2], b[3], b[4])
-    end
-  end
-  for _, a in ipairs(cfg.actions) do
-    register(a.name, a.title, custom(cfg, a))
-  end
-end
-
-return M
+return dofile(lua_dir .. "/rex-obsidian/init.lua")

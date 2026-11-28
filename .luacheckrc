@@ -7,8 +7,8 @@ files["spec"] = { std = "+busted" }
 
 -- Only these files may use the Rex runtime.
 local runtime = { read_globals = { "rex" } }
-files["lib/fs.lua"] = runtime
-files["lib/ui.lua"] = runtime
-files["lib/runtime.lua"] = runtime
-files["lib/cmd"] = runtime
-files["init.lua"] = runtime
+files["lua/rex-obsidian/lib/fs.lua"] = runtime
+files["lua/rex-obsidian/lib/ui.lua"] = runtime
+files["lua/rex-obsidian/lib/runtime.lua"] = runtime
+files["lua/rex-obsidian/lib/cmd"] = runtime
+files["lua/rex-obsidian/init.lua"] = runtime

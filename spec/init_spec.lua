@@ -241,7 +241,7 @@ describe("init", function()
   end)
 
   it("never uses process or protected-call escape hatches", function()
-    local p = assert(io.popen("find lib init.lua -name '*.lua'"))
+    local p = assert(io.popen("find lua init.lua -name '*.lua'"))
     local files = {}
     for line in p:lines() do
       files[#files + 1] = line
