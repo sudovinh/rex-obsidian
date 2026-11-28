@@ -57,8 +57,10 @@ amber install sudovinh/rex-obsidian
 Run your config as a script. It prints load errors that a reload hides:
 
 ```sh
-rex do ~/.config/rex/init.lua --action obsidian_today
+rex do ~/.config/rex/init.lua --action obsidian_switch
 ```
+
+It only prints load errors and then "needs vault=<name>"; it changes nothing.
 
 ## First run
 
@@ -66,8 +68,8 @@ Run **Obsidian: Set Up…** from the palette. Any other action starts it when no
 set. It asks for:
 
 1. A vault. Vaults Obsidian knows about are listed; you can also type a folder path.
-2. The editor command, such as `nvim`. Leave it empty to use `$VISUAL`, then `$EDITOR`,
-   then `vi`.
+2. The editor command, such as `nvim`. The field starts empty; leave it empty to use
+   `$VISUAL`, then `$EDITOR`, then `vi`, whatever they are set to when a note opens.
 3. Daily note settings, only if the vault has neither core Daily Notes nor Periodic
    Notes turned on.
 
@@ -96,7 +98,7 @@ not a prompt, so Find and Set Up only run from a Rex app.
 | `obsidian_task` Capture Task… | `text` | Same, formatted `- [ ] text`. |
 | `obsidian_new` New Note… | `title`, `template` | Creates a note, optionally from a template, and opens it. |
 | `obsidian_today` Today | | Opens today's daily note, creating it if missing. |
-| `obsidian_find` Find Note… | | Picks a note to open. Typed text with no match creates that note. Needs a Rex app. |
+| `obsidian_find` Find Note… | | Picks a note to open. Typed text opens the note with that name or path, else creates it. Needs a Rex app. |
 | `obsidian_save_output` Save Pane Output… | `title` | Saves the last lines of the focused terminal pane as a note. Does not open it. |
 | `obsidian_quickadd` QuickAdd… | `choice`, `value_<name>` | Runs a QuickAdd choice in Obsidian. |
 | `obsidian_switch` Switch Vault… | `vault` | Sets the default vault. From the command line, `vault=<name>` is required. |
@@ -152,7 +154,8 @@ require("rex-obsidian").setup{
   your interactive shell.
 - `open_in`: `"float"`, `"split"` (to the right), or `"tab"`.
 - `float`: `{ x, y, w, h }` as fractions of the window.
-- `capture.target`: `"daily"` or a vault-relative note path.
+- `capture.target`: `"daily"` or a vault-relative path to a Markdown note; `.md` is added
+  when there is no extension. Canvas and base files are refused.
 - `capture.heading`: a heading such as `"## Log"`. Entries go at the end of that section;
   the heading is added at the end of the note if missing.
 - `capture.position`: `"end"`, or `"start"` (after frontmatter, or right after the
@@ -161,7 +164,9 @@ require("rex-obsidian").setup{
   `{{time:FMT}}`.
 - `daily`: replaces the vault's daily note settings as a whole; unset fields take the
   defaults below, not Obsidian's. `format` is a moment.js format; a `/` in it makes
-  subfolders. `template` is a vault path. `quickadd` names a QuickAdd choice that Today
+  subfolders. `template` is a vault path. In the daily template, `{{date}}`,
+  `{{yesterday}}`, and `{{tomorrow}}` use `format`; `{{date:FMT}}`, `{{time}}`, and
+  `{{title}}` work as in other templates. `quickadd` names a QuickAdd choice that Today
   runs instead.
 - `templates`: templates folder. Default: core Templates, then Templater, then QuickAdd.
 - `save_output.lines`: how many lines to save. `save_output.folder`: where to save them;
@@ -224,12 +229,20 @@ From the command line, pass values as `value_<name>=...`, quoting names with spa
 rex do obsidian_quickadd choice="Capture Task" value_project=Rex 'value_due date=Friday'
 ```
 
+`rex do` turns values like `1.10` or `true` into numbers or booleans, so `1.10` arrives
+as `1.1`. To pass exact text, use JSON:
+
+```sh
+rex do obsidian_quickadd --args '{"choice":"Capture Task","value_name":"1.10"}'
+```
+
 Templater code (`<% ... %>`) is never written into a note. A template that contains it
-creates the note empty and shows a message. To use a Templater template, make a QuickAdd
-choice for it and add a `quickadd` custom action. For daily notes made by Templater or
-QuickAdd, set `daily.quickadd` to the choice name, plus `daily.folder` and `daily.format`
-so capture can find the note. Capture refuses to create that note itself; run Today
-first.
+creates the note empty and shows a message. When Capture creates today's note this way,
+it still writes the entry and only logs the message. To use a Templater template, make a
+QuickAdd choice for it and add a `quickadd` custom action. For daily notes made by
+Templater or QuickAdd, set `daily.quickadd` to the choice name, plus `daily.folder` and
+`daily.format` so capture can find the note. Capture refuses to create that note itself;
+run Today first.
 
 ## Suggested key bindings
 
@@ -251,8 +264,8 @@ rex.bind("cmd+shift+f", "obsidian_find")
 - There is no success message after capture or save; Rex has no notice API yet.
 - Templater templates need Obsidian (see above).
 - QuickAdd value names containing a comma can't be filled from Rex.
-- Find lists at most 2,000 notes (and under 60 KiB), newest first, to stay within Rex's
-  pick limits. Not yet checked against a running Rex.
+- Find lists the most recent notes that fit in one list, a few hundred in large vaults.
+  Typing the exact name or path of any note still opens it.
 - Not yet checked in a running Rex: that the palette passes the pane it was opened from,
   and that the new note pane keeps focus after the palette closes.
 
