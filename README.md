@@ -81,13 +81,16 @@ It then shows a summary and saves to `rex-obsidian.json` beside your Rex `init.l
 (the directory of `$REX_CONFIG`, else `$XDG_CONFIG_HOME/rex`, else `~/.config/rex`).
 The vault you pick becomes the default and is named after its folder; if that name is
 taken, ` 2`, ` 3`, ... is added. Switch Vault lists vaults by these names. Running Set Up
-again adds another vault; it never removes saved ones.
+again adds another vault; Remove Vault forgets one, leaving its files alone. To move a
+vault, remove it and run Set Up on the new folder. Paths under your home folder are saved
+as `~/...`, so the file also works on another machine with the same layout.
 
 Daily settings entered here are saved for that vault and keep applying, even if you later
 turn on Daily Notes in Obsidian. Run Set Up again on the vault to update them.
 
-If `setup{ vaults = ... }` is set, the state file's vaults are ignored and Set Up and
-Switch Vault refuse to run. Likewise, `setup{ editor = ... }` makes Set Editor refuse.
+If `setup{ vaults = ... }` is set, the state file's vaults are ignored and Set Up, Switch
+Vault, and Remove Vault refuse to run. Likewise, `setup{ editor = ... }` makes Set Editor
+refuse.
 
 ## Actions
 
@@ -106,6 +109,7 @@ not a prompt, so Find and Set Up only run from a Rex app.
 | `obsidian_save_output` Save Pane Output… | `title` | Saves the last lines of the focused terminal pane as a note. Does not open it. |
 | `obsidian_quickadd` QuickAdd… | `choice`, `value_<name>` | Runs a QuickAdd choice in Obsidian. |
 | `obsidian_switch` Switch Vault… | `vault` | Sets the default vault. From the command line, `vault=<name>` is required. |
+| `obsidian_remove_vault` Remove Vault… | `vault` | Forgets a saved vault; its files are left alone. From the command line, `vault=<name>` is required. |
 | `obsidian_editor` Set Editor… | `editor` | Sets the editor for all vaults; empty clears it. From the command line, `editor=<command>` is required. |
 | `obsidian_setup` Set Up… | | First-run setup. Needs a Rex app. |
 

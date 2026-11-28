@@ -22,6 +22,7 @@ prompt.
 | Save a terminal pane's recent output as a note | `rex do obsidian_save_output title="Build log"` |
 | Run a QuickAdd choice in Obsidian | `rex do obsidian_quickadd choice="Capture Task" value_project=Rex` |
 | Set the default vault | `rex do obsidian_switch vault=<name>` |
+| Forget a saved vault (files stay) | `rex do obsidian_remove_vault vault=<name>` |
 | Set the editor notes open in | `rex do obsidian_editor editor="nvim"` |
 
 Users can add custom actions in `setup{ actions = ... }`; `rex actions` lists every
