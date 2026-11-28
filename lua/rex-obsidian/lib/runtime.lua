@@ -59,7 +59,7 @@ function M.read_state(env)
   if not fs.exists(file) then
     return empty
   end
-  local state, err = config.decode_state(fs.read_json(file))
+  local state, err = config.decode_state(fs.read_json(file), env.HOME)
   if not state then
     rex.log("warn", "rex-obsidian: ignoring " .. file .. ": " .. err)
     return empty, "Could not read " .. file .. ": " .. err .. ". Fix or remove it."

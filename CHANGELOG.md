@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.1.4 - 2026-11-28
+
+- Remove Vault forgets a saved vault.
+- Vault paths under your home folder are saved as `~/...`.
+- A state file with repeated vault names keeps every vault, renaming the repeats.
+- Notes reached through symlinks stay symlinks on macOS 12 and older.
+
 ## 0.1.3 - 2026-11-28
 
 - Agent skill in `skills/rex-obsidian/` so coding agents can capture and create notes.

@@ -60,7 +60,7 @@ describe("setup.run", function()
     assert.same({
       version = 1,
       default = "vault",
-      vaults = { { name = "vault", path = vault } },
+      vaults = { { name = "vault", path = "~/vault" } },
       editor = { "nvim" },
     }, read_state(home))
     assert.equal(3, #f.prompts)
@@ -125,7 +125,7 @@ describe("setup.run", function()
     fake({ vault, "nvim", "save" })
     assert.is_true(setup.run(opts(), {}))
     local s = read_state(home)
-    assert.same({ { name = "a", path = "/a" }, { name = "vault", path = vault } }, s.vaults)
+    assert.same({ { name = "a", path = "/a" }, { name = "vault", path = "~/vault" } }, s.vaults)
     assert.equal("vault", s.default)
   end)
 
@@ -157,7 +157,7 @@ describe("setup.run", function()
     vault_with_daily(home)
     fake({ { text = " ~/vault " }, "nvim", "save" })
     assert.is_true(setup.run(opts(), {}))
-    assert.equal(home .. "/vault", read_state(home).vaults[1].path)
+    assert.equal("~/vault", read_state(home).vaults[1].path)
   end)
 
   it("raises when the folder does not exist", function()

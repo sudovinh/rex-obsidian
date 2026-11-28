@@ -118,12 +118,57 @@ function M.append(path, entry)
   return true
 end
 
+-- Resolves every link in an absolute path, one readlink per component, like realpath.
+-- Only for systems without realpath (macOS before 13).
+local function resolve_links(path)
+  local rest = {}
+  for seg in path:gmatch("[^/]+") do
+    rest[#rest + 1] = seg
+  end
+  local done, i, hops = "", 1, 0
+  while i <= #rest do
+    local seg = rest[i]
+    i = i + 1
+    if seg == ".." then
+      done = done:match("^(.*)/[^/]*$") or ""
+    elseif seg ~= "." then
+      local cur = done .. "/" .. seg
+      local res = M.exec({ "readlink", cur }, 5)
+      local target = res and res.code == 0 and res.stdout:gsub("\n$", "")
+      if target and target ~= "" then
+        hops = hops + 1
+        if hops > 40 then
+          return path
+        end
+        -- Splice the link's target in front of what is left to resolve.
+        local parts = {}
+        for t in target:gmatch("[^/]+") do
+          parts[#parts + 1] = t
+        end
+        for j = i, #rest do
+          parts[#parts + 1] = rest[j]
+        end
+        rest, i = parts, 1
+        if target:sub(1, 1) == "/" then
+          done = ""
+        end
+      else
+        done = cur
+      end
+    end
+  end
+  return done == "" and "/" or done
+end
+
 -- Follows a symlinked target so the link survives the rename.
 local function real_path(path)
   local res = M.exec({ "realpath", path }, 5)
   local real = res and res.code == 0 and res.stdout:gsub("\n$", "")
   if real and real ~= "" then
     return real
+  end
+  if path:sub(1, 1) == "/" then
+    return resolve_links(path)
   end
   return path
 end

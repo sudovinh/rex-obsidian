@@ -7,7 +7,8 @@ local M = {}
 
 local ONE_VAULT = "Only one vault is set up. Run Obsidian: Set Up… to add another."
 
-local function items(state)
+-- Pick items for the saved vaults; also used by Remove Vault.
+function M.items(state)
   local default = state.default or state.vaults[1].name
   local list = {}
   for _, v in ipairs(state.vaults) do
@@ -22,7 +23,7 @@ local function items(state)
   return list
 end
 
-local function saved(state, name)
+function M.saved(state, name)
   for _, v in ipairs(state.vaults) do
     if v.name == name then
       return true
@@ -33,7 +34,7 @@ end
 
 local function ask(state, ctx, args)
   if args.vault then
-    if not saved(state, args.vault) then
+    if not M.saved(state, args.vault) then
       error("No saved vault named '" .. args.vault .. "'.", 0)
     end
     return args.vault
@@ -44,7 +45,7 @@ local function ask(state, ctx, args)
   if #state.vaults == 1 then
     error(ONE_VAULT, 0)
   end
-  return ui.pick({ title = "Obsidian: Switch Vault", items = items(state) })
+  return ui.pick({ title = "Obsidian: Switch Vault", items = M.items(state) })
 end
 
 -- Returns true once saved, nil if cancelled. args.vault picks without prompting.

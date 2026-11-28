@@ -6,12 +6,13 @@ local find = require("rex-obsidian.lib.cmd.find")
 local note = require("rex-obsidian.lib.cmd.note")
 local output = require("rex-obsidian.lib.cmd.output")
 local quickadd_cmd = require("rex-obsidian.lib.cmd.quickadd")
+local remove = require("rex-obsidian.lib.cmd.remove")
 local setup_cmd = require("rex-obsidian.lib.cmd.setup")
 local switch = require("rex-obsidian.lib.cmd.switch")
 
 local M = {}
 
-M.version = "0.1.3"
+M.version = "0.1.4"
 
 local CATEGORY = "Obsidian"
 local TEXT = { text = "string?" }
@@ -88,6 +89,14 @@ local function builtins(cfg)
       { vault = "string?" },
       function(ctx, args)
         return switch.run(cfg, ctx, args)
+      end,
+    },
+    {
+      "obsidian_remove_vault",
+      "Obsidian: Remove Vault…",
+      { vault = "string?" },
+      function(ctx, args)
+        return remove.run(cfg, ctx, args)
       end,
     },
     {

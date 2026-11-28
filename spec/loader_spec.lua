@@ -25,6 +25,7 @@ local NAMES = table.concat({
   "obsidian_save_output",
   "obsidian_quickadd",
   "obsidian_switch",
+  "obsidian_remove_vault",
   "obsidian_editor",
   "obsidian_setup",
 }, ",")

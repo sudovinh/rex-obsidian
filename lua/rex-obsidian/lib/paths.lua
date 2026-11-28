@@ -42,6 +42,21 @@ function M.expand(p, home)
   return p
 end
 
+-- The inverse of expand: a path under home as ~/..., anything else unchanged.
+function M.collapse(p, home)
+  home = home and home:gsub("/+$", "")
+  if home == nil or home == "" then
+    return p
+  end
+  if p == home then
+    return "~"
+  end
+  if p:sub(1, #home + 1) == home .. "/" then
+    return "~" .. p:sub(#home + 1)
+  end
+  return p
+end
+
 function M.within(root, p)
   root, p = M.normalize(root), M.normalize(p)
   if root == "/" then
