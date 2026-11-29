@@ -1,0 +1,56 @@
+# Actions
+
+All actions are in the palette under the Obsidian category.
+
+| Action | Arguments | What it does |
+| --- | --- | --- |
+| `obsidian_capture` Capture… | `text` | Appends a line to today's daily note, or to the note set in `capture.target`. |
+| `obsidian_task` Capture Task… | `text` | Same, formatted `- [ ] text`. |
+| `obsidian_new` New Note… | `title`, `template` | Creates a note, optionally from a template, and opens it. |
+| `obsidian_today` Today | | Opens today's daily note, creating it if missing. |
+| `obsidian_find` Find Note… | | Picks a note to open. Typed text opens the note with that name or path, else creates it. |
+| `obsidian_save_output` Save Pane Output… | `title` | Saves a terminal pane's recent output as a note, without opening it. |
+| `obsidian_quickadd` QuickAdd… | `choice`, `value_<name>` | Runs a QuickAdd choice in Obsidian. See [QuickAdd and Templater](quickadd-templater.md). |
+| `obsidian_switch` Switch Vault… | `vault` | Sets the default vault. |
+| `obsidian_remove_vault` Remove Vault… | `vault` | Forgets a saved vault; its files are left alone. |
+| `obsidian_editor` Set Editor… | `editor` | Sets the editor for all vaults; empty clears it. |
+| `obsidian_setup` Set Up… | | First-run setup. See [Install and setup](setup.md). |
+
+## From the command line
+
+Pass each answer as an argument to skip its prompt:
+
+```sh
+rex do obsidian_capture text="call Sam"
+rex do obsidian_new title="Project kickoff" template=Meeting
+```
+
+From `rex do`, a missing argument is an error, not a prompt. Find and Set Up need a Rex
+app. New Note uses no template unless `template=` is given.
+
+`rex do` turns values like `1.10` or `true` into numbers or booleans, so `1.10` arrives
+as `1.1`. For exact text, pass JSON:
+
+```sh
+rex do obsidian_capture --args '{"text":"1.10"}'
+```
+
+## Details
+
+- New notes go to the folder set in Obsidian's "Default location for new notes" when it
+  is "In the folder specified below", otherwise the vault root. Titles are cleaned of
+  characters Obsidian rejects. A taken name gets ` 1`, ` 2`, ... appended.
+- Captured text with several lines: the first line is formatted, the rest are indented
+  under it.
+- Notes open in a new pane running your editor, with the vault as the working directory.
+  The pane closes when the editor exits cleanly; Rex keeps it open after a failure.
+- Find lists the vault's `.md` files, skipping hidden files and folders, the templates
+  folder, and Obsidian's Excluded files (regex filters are skipped). Large vaults show the
+  most recent notes that fit, a few hundred; typing the exact name or path of any note
+  still opens it.
+- Save Pane Output uses the pane the action ran from if it is a terminal, else the
+  focused pane. It saves the last `save_output.lines` lines (default 200), with the
+  pane's directory when the shell reports it. The text is saved as-is, so check it for
+  secrets first; vaults are often synced.
+- A note offloaded to iCloud is not replaced: the action stops and asks you to download
+  it in Finder first.
