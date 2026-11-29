@@ -63,7 +63,7 @@ amber install sudovinh/rex-obsidian
 
 It then shows a summary and saves. In a Rex app, Capture, Capture Task, New Note, Today,
 Find, Save Pane Output, QuickAdd, and Switch Vault start Set Up when no vault is saved.
-From `rex do` they fail with `No vault is configured. Run Obsidian: Set Up.`
+From `rex do` they fail instead, most with `No vault is configured. Run Obsidian: Set Up.`
 
 Daily settings entered here stay with that vault, even if you later turn on Daily Notes
 in Obsidian. Run Set Up on the vault again to change them.
