@@ -40,7 +40,8 @@ function M.resolve(env)
   if not shell or shell == "" then
     shell = "/bin/sh"
   end
-  local res = fs.exec({ shell, "-lic", LOOKUP }, 5)
+  -- Heavy rc files (nvm, conda) can take several seconds; only Set Up waits on this.
+  local res = fs.exec({ shell, "-lic", LOOKUP }, 10)
   if not res or res.timed_out then
     return nil
   end

@@ -176,6 +176,13 @@ describe("setup.run", function()
     assert.equal("~/vault", read_state(home).vaults[1].path)
   end)
 
+  it("skips the editor question when init.lua sets one", function()
+    local f = fake({ FIXTURE, "defaults", "save" })
+    assert.is_true(setup.run(opts({ editor = { "hx" } }), {}))
+    assert.equal("hx", f.prompts[3].items[2].detail)
+    assert.is_nil(read_state(home).editor)
+  end)
+
   it("shows the editor in the summary", function()
     local f = fake({ FIXTURE, "env", "defaults", "save" }, nil, "vim")
     assert.is_true(setup.run(opts(), {}))

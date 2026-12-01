@@ -238,9 +238,13 @@ function M.run(opts, ctx, sys)
   if not path then
     return nil
   end
-  local editor, resolved = editor_lib.ask(sys.env, state.editor)
+  -- setup{ editor } wins, so asking would save an editor that is never used.
+  local editor, resolved = opts.editor, nil
   if not editor then
-    return nil
+    editor, resolved = editor_lib.ask(sys.env, state.editor)
+    if not editor then
+      return nil
+    end
   end
 
   local files = runtime.read_settings(path)
@@ -270,7 +274,9 @@ function M.run(opts, ctx, sys)
   state = config.add_vault(state, name, path)
   state.vaults[#state.vaults].daily = daily
   state.default = name
-  state.editor = editor
+  if not opts.editor then
+    state.editor = editor
+  end
   M.save(sys.env, state)
   return true
 end
