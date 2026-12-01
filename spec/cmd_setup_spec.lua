@@ -301,13 +301,16 @@ describe("setup.run", function()
 end)
 
 describe("runtime.ensure with onboarding", function()
+  local home
+  before_each(function()
+    home = helper.tmpdir()
+  end)
   after_each(function()
     helper.restore()
   end)
 
   it("onboards then loads the vault", function()
     local runtime = require("rex-obsidian.lib.runtime")
-    local home = helper.tmpdir()
     local vault = vault_with_daily(home)
     local f = helper.fake_rex({
       env = { HOME = home },
@@ -324,5 +327,67 @@ describe("runtime.ensure with onboarding", function()
       end
     end
     assert.equal(1, envs)
+  end)
+
+  it("runs Set Up when the saved file has no editor", function()
+    local runtime = require("rex-obsidian.lib.runtime")
+    local vault = vault_with_daily(home)
+    helper.write(
+      state_file(home),
+      helper.json.encode({
+        version = 1,
+        default = "vault",
+        vaults = { { name = "vault", path = vault } },
+      })
+    )
+    helper.fake_rex({
+      env = { HOME = home },
+      uname = "Linux",
+      answers = { vault, "type", "nvim", "save" },
+    })
+    local run = assert(runtime.ensure(opts(), {}, nil))
+    assert.same({ "nvim" }, run.eff.editor)
+  end)
+
+  it("asks only for the editor when vaults come from init.lua", function()
+    local runtime = require("rex-obsidian.lib.runtime")
+    local vault = vault_with_daily(home)
+    local f = helper.fake_rex({
+      env = { HOME = home },
+      uname = "Linux",
+      answers = { "type", "nvim" },
+    })
+    local run = assert(runtime.ensure(opts({ vaults = { { name = "v", path = vault } } }), {}, nil))
+    assert.same({ "nvim" }, run.eff.editor)
+    assert.equal("Obsidian: Set Editor", f.prompts[1].title)
+  end)
+
+  it("fails from the command line without an editor", function()
+    local runtime = require("rex-obsidian.lib.runtime")
+    local vault = vault_with_daily(home)
+    local f = helper.fake_rex({ env = { HOME = home }, uname = "Linux" })
+    local cli = { origin = "cli" }
+    assert.has_error(function()
+      runtime.ensure(opts({ vaults = { { name = "v", path = vault } } }), cli, nil)
+    end, "No editor is set. Run Obsidian: Set Editor.")
+    helper.write(
+      state_file(home),
+      helper.json.encode({
+        version = 1,
+        default = "vault",
+        vaults = { { name = "vault", path = vault } },
+      })
+    )
+    assert.has_error(function()
+      runtime.ensure(opts(), cli, nil)
+    end, "No editor is set. Run Obsidian: Set Up.")
+    assert.equal(0, #f.prompts)
+  end)
+
+  it("returns nil when the editor question is cancelled", function()
+    local runtime = require("rex-obsidian.lib.runtime")
+    local vault = vault_with_daily(home)
+    helper.fake_rex({ env = { HOME = home }, uname = "Linux", answers = { { nil, "cancelled" } } })
+    assert.is_nil(runtime.ensure(opts({ vaults = { { name = "v", path = vault } } }), {}, nil))
   end)
 end)

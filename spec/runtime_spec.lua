@@ -32,6 +32,14 @@ describe("runtime.load", function()
     assert.equal("no vault configured", err)
   end)
 
+  it("reports no editor when vaults are saved without one", function()
+    helper.fake_rex({ env = { HOME = home }, uname = "Linux" })
+    write_state(home, { version = 1, default = "v", vaults = { { name = "v", path = FIXTURE } } })
+    local run, err = runtime.load(opts(), nil)
+    assert.is_nil(run)
+    assert.equal(runtime.NO_EDITOR, err)
+  end)
+
   it("reports an unreadable state file instead of no vault", function()
     helper.fake_rex({ env = { HOME = home }, uname = "Linux" })
     local file = home .. "/.config/rex/rex-obsidian.json"
@@ -64,7 +72,12 @@ describe("runtime.load", function()
 
   it("resolves settings from the fixture vault", function()
     local fake = helper.fake_rex({ env = { HOME = home }, uname = "Darwin" })
-    write_state(home, { version = 1, default = "v", vaults = { { name = "v", path = FIXTURE } } })
+    write_state(home, {
+      version = 1,
+      default = "v",
+      vaults = { { name = "v", path = FIXTURE } },
+      editor = { "vi" },
+    })
     helper.write(
       home .. "/Library/Application Support/obsidian/obsidian.json",
       helper.json.encode({ vaults = { abc = { path = FIXTURE } } })
@@ -95,6 +108,7 @@ describe("runtime.load", function()
     write_state(home, {
       version = 1,
       default = "a",
+      editor = { "vi" },
       vaults = {
         { name = "a", path = FIXTURE, daily = { folder = "Journal", format = "YYYY" } },
         { name = "b", path = b },
@@ -114,7 +128,9 @@ describe("runtime.load", function()
   it("expands ~ in setup vault paths", function()
     helper.fake_rex({ env = { HOME = home }, uname = "Linux" })
     os.execute("mkdir -p '" .. home .. "/notes'")
-    local run = assert(runtime.load(opts({ vaults = { { name = "n", path = "~/notes" } } }), nil))
+    local run = assert(
+      runtime.load(opts({ vaults = { { name = "n", path = "~/notes" } }, editor = { "vi" } }), nil)
+    )
     assert.equal(home .. "/notes", run.vault.path)
   end)
 end)

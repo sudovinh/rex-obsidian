@@ -22,6 +22,7 @@ describe("capture.run", function()
   local function opts(given)
     given = given or {}
     given.vaults = { { name = "v", path = vault } }
+    given.editor = { "vi" }
     return config.validate(given, function() end)
   end
 
@@ -169,6 +170,7 @@ describe("capture.run", function()
     os.execute("mkdir -p '" .. other .. "'")
     local o = config.validate({
       vaults = { { name = "v", path = vault }, { name = "w", path = other } },
+      editor = { "vi" },
     }, function() end)
     capture.run(o, {}, {}, nil, "w")
     assert.equal("- 14:05 hello\n", helper.read(other .. "/2026-11-27.md"))

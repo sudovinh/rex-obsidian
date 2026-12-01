@@ -121,6 +121,7 @@ describe("init", function()
     it("capture actions write through to the vault", function()
       setup({
         vaults = { { name = "v", path = vault } },
+        editor = { "vi" },
         actions = {
           { name = "work_log", title = "Capture to Work Log", capture = { target = "W.md" } },
         },
@@ -145,6 +146,7 @@ describe("init", function()
       )
       setup({
         vaults = { { name = "v", path = vault } },
+        editor = { "vi" },
         actions = { { name = "task", title = "Capture Task", quickadd = "Capture Task" } },
       })
       registered("task").run({ origin = "cli" }, { value_project = "Rex" })
@@ -173,7 +175,7 @@ describe("init", function()
         home .. "/Library/Application Support/obsidian/obsidian.json",
         helper.json.encode({ vaults = { id9 = { path = vault } } })
       )
-      setup({ vaults = { { name = "v", path = vault } } })
+      setup({ vaults = { { name = "v", path = vault } }, editor = { "vi" } })
       registered("obsidian_quickadd").run({ origin = "cli" }, { choice = 2026 })
       assert.same({ "open", "obsidian://quickadd?vault=id9&choice=2026" }, f.execs[#f.execs])
     end)
@@ -196,6 +198,7 @@ describe("init", function()
         helper.json.encode({
           version = 1,
           vaults = { { name = "a", path = vault }, { name = "b", path = vault } },
+          editor = { "vi" },
         })
       )
       setup({})
@@ -234,6 +237,7 @@ describe("init", function()
           version = 1,
           default = "a",
           vaults = { { name = "a", path = "/a" }, { name = "b", path = "/b" } },
+          editor = { "vi" },
         })
       )
       setup({})
