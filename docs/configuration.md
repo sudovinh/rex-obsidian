@@ -25,8 +25,10 @@ require("rex-obsidian").setup{
 - `vaults`: list of `{ name, path }`; the first is the default. Replaces the vaults saved
   by Set Up.
 - `editor`: the command and its arguments as a list; the note path is added last.
-  Default: the one saved by Set Up, else `$VISUAL`, then `$EDITOR`, then `vi`, through
-  your interactive shell.
+  Default: the one saved by Set Up, which can be "Use $EDITOR": `$VISUAL`, then
+  `$EDITOR`, then `vi`, through your login shell, each time a note opens. An editor is
+  required; without one, actions ask for Set Up. `editor = { "$EDITOR" }` uses the
+  shell's `$VISUAL`/`$EDITOR` without prompting.
 - `open_in`: `"float"`, `"split"` (to the right), or `"tab"`.
 - `float`: `{ x, y, w, h }` as fractions of the window.
 - `capture.target`: `"daily"` or a vault-relative path to a Markdown note; `.md` is added

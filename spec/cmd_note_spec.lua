@@ -35,6 +35,7 @@ describe("note commands", function()
   local function opts(given)
     given = given or {}
     given.vaults = { { name = "v", path = vault } }
+    given.editor = { "$EDITOR" }
     return config.validate(given, function() end)
   end
 

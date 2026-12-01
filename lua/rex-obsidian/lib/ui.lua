@@ -1,4 +1,5 @@
 -- Prompts and opening a note in a new pane.
+local editor_lib = require("rex-obsidian.lib.editor")
 local paths = require("rex-obsidian.lib.paths")
 
 local M = {}
@@ -32,7 +33,7 @@ local DEFAULT_EDITOR = 'exec ${VISUAL:-${EDITOR:-vi}} "$1"'
 function M.editor_options(run, abs)
   local options = { cwd = run.vault.path }
   local editor = run.eff.editor
-  if editor then
+  if editor and not editor_lib.is_env(editor) then
     options.command = { unpack(editor) }
     options.command[#options.command + 1] = abs
   else

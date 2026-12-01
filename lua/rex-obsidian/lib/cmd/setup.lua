@@ -1,5 +1,6 @@
 -- Onboarding: pick a vault, an editor, daily note settings, then save the state file.
 local config = require("rex-obsidian.lib.config")
+local editor_lib = require("rex-obsidian.lib.editor")
 local fs = require("rex-obsidian.lib.fs")
 local paths = require("rex-obsidian.lib.paths")
 local quickadd = require("rex-obsidian.lib.quickadd")
@@ -42,7 +43,7 @@ local function vault_items(state, sys)
   return items
 end
 
-local function ask_vault(state, sys)
+local function ask_vault_once(state, sys)
   local answer = ui.pick({
     title = TITLE .. ": Vault",
     placeholder = "Pick a vault or type a folder path",
@@ -67,12 +68,30 @@ local function ask_vault(state, sys)
     error("No folder at " .. path, 0)
   end
   if not fs.is_dir(path .. "/.obsidian") then
-    rex.log(
-      "warn",
-      "rex-obsidian: " .. path .. " has no .obsidian folder; is it an Obsidian vault?"
-    )
+    local ok = ui.pick({
+      title = TITLE .. ": Not an Obsidian vault",
+      items = {
+        { id = "use", title = "Use it anyway", subtitle = path },
+        { id = "back", title = "Pick another folder" },
+      },
+    })
+    if ok == nil then
+      return nil
+    elseif ok == "back" then
+      return nil, true
+    end
   end
   return path
+end
+
+-- Asks until the folder is accepted; nil if cancelled.
+local function ask_vault(state, sys)
+  while true do
+    local path, again = ask_vault_once(state, sys)
+    if not again then
+      return path
+    end
+  end
 end
 
 -- Reuses the saved name for a known path; otherwise the folder name, made unique.
@@ -96,36 +115,7 @@ local function vault_name(state, path)
   return name
 end
 
--- Asks for the editor command as a list of words; {} means none. nil if cancelled.
--- Starts with the saved one; else empty, so accepting keeps the fallback instead of
--- saving today's $VISUAL or $EDITOR.
-function M.ask_editor(env, saved, title)
-  local function set(v)
-    return v ~= nil and v ~= ""
-  end
-  local placeholder = "Leave empty to use $VISUAL, $EDITOR, or vi"
-  local now = set(env.VISUAL) and env.VISUAL or set(env.EDITOR) and env.EDITOR
-  if now then
-    placeholder = placeholder .. " (now: " .. now .. ")"
-  end
-  local answer = ui.input({
-    title = title or (TITLE .. ": Editor"),
-    placeholder = placeholder,
-    value = saved and table.concat(saved, " ") or nil,
-  })
-  if answer == nil then
-    return nil
-  end
-  return M.split(answer)
-end
-
-function M.split(command)
-  local argv = {}
-  for word in command:gmatch("%S+") do
-    argv[#argv + 1] = word
-  end
-  return argv
-end
+M.split = editor_lib.split
 
 -- Runnable choices (Multi folders are flattened), unique by name, in tree order.
 local function choice_items(tree, items, seen, parent)
@@ -178,9 +168,10 @@ local function describe_daily(d)
   return (d.folder ~= "" and d.folder or "vault root") .. ", " .. d.format
 end
 
-local function confirm(path, s, choice_count)
+local function confirm(path, s, choice_count, editor_detail)
   local items = {
     { id = "save", title = "Save", subtitle = path, icon = "star" },
+    { id = "editor", title = "Editor", icon = "document", detail = editor_detail },
     { id = "daily", title = "Daily notes", icon = "clock", detail = describe_daily(s.daily) },
     {
       id = "templates",
@@ -247,9 +238,13 @@ function M.run(opts, ctx, sys)
   if not path then
     return nil
   end
-  local editor = M.ask_editor(sys.env, state.editor)
+  -- setup{ editor } wins, so asking would save an editor that is never used.
+  local editor, resolved = opts.editor, nil
   if not editor then
-    return nil
+    editor, resolved = editor_lib.ask(sys.env, state.editor)
+    if not editor then
+      return nil
+    end
   end
 
   local files = runtime.read_settings(path)
@@ -271,7 +266,7 @@ function M.run(opts, ctx, sys)
     s = settings.resolve(files, overrides)
   end
   s.quickadd = qa_on
-  if not confirm(path, s, #items) then
+  if not confirm(path, s, #items, editor_lib.describe(editor, resolved)) then
     return nil
   end
 
@@ -279,7 +274,9 @@ function M.run(opts, ctx, sys)
   state = config.add_vault(state, name, path)
   state.vaults[#state.vaults].daily = daily
   state.default = name
-  state.editor = #editor > 0 and editor or nil
+  if not opts.editor then
+    state.editor = editor
+  end
   M.save(sys.env, state)
   return true
 end

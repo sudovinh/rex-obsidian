@@ -10,6 +10,7 @@ local vaults = require("rex-obsidian.lib.vaults")
 local M = {}
 
 M.NO_VAULT = "no vault configured"
+M.NO_EDITOR = "no editor configured"
 
 local SETTINGS_FILES = {
   "core-plugins.json",
@@ -125,6 +126,9 @@ function M.load(opts, vault_name, sys)
   if not fs.is_dir(path) then
     return nil, "Vault not found at " .. path .. " on this machine"
   end
+  if not eff.editor then
+    return nil, M.NO_EDITOR
+  end
   -- Saved per-vault settings only apply to vaults from the state file.
   local saved_daily = not opts.vaults and v.daily or nil
   return {
@@ -139,7 +143,7 @@ function M.load(opts, vault_name, sys)
   }
 end
 
--- Like load, but onboards first when no vault is configured. Returns nil if cancelled.
+-- Like load, but asks for what is missing first (a vault, an editor). Returns nil if cancelled.
 function M.ensure(opts, ctx, vault_name)
   local sys, err = M.system()
   if not sys then
@@ -150,15 +154,26 @@ function M.ensure(opts, ctx, vault_name)
   if run then
     return run
   end
-  if err ~= M.NO_VAULT then
+  if err ~= M.NO_VAULT and err ~= M.NO_EDITOR then
     error(err, 0)
   end
   if ui.headless(ctx) then
-    error("No vault is configured. Run Obsidian: Set Up.", 0)
+    if err == M.NO_VAULT then
+      error("No vault is configured. Run Obsidian: Set Up.", 0)
+    end
+    error(
+      "No editor is set. Run Obsidian: " .. (opts.vaults and "Set Editor" or "Set Up") .. ".",
+      0
+    )
   end
-  -- Required here: setup requires this module.
-  local setup = require("rex-obsidian.lib.cmd.setup")
-  if not setup.run(opts, ctx, sys) then
+  -- Required here: both modules require this one.
+  local done
+  if opts.vaults then
+    done = require("rex-obsidian.lib.cmd.editor").run(opts, ctx, {})
+  else
+    done = require("rex-obsidian.lib.cmd.setup").run(opts, ctx, sys)
+  end
+  if not done then
     return nil
   end
   run, err = M.load(opts, vault_name, sys)

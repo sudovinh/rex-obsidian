@@ -35,6 +35,7 @@ describe("output.run", function()
   local function opts(given)
     given = given or {}
     given.vaults = { { name = "v", path = vault } }
+    given.editor = { "vi" }
     return config.validate(given, function() end)
   end
 

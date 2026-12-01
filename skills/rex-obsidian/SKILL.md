@@ -38,9 +38,10 @@ actions take `title` and `template`, QuickAdd actions take `value_<name>`.
   text as-is into a vault that is often synced; check for secrets first.
 - `rex do` turns `true`, `1.10`, or `1e3` into booleans and numbers. For exact text,
   pass JSON: `rex do obsidian_capture --args '{"text":"1.10"}'`.
-- `No vault is configured. Run Obsidian: Set Up.` means first-run setup is pending.
-  Set Up and Find Note need the Rex app; ask the user to run **Obsidian: Set Up…** from
-  the palette.
+- Actions need a vault and an editor. `No vault is configured. Run Obsidian: Set Up.` or
+  `No editor is set. Run Obsidian: Set Up.` (`... Set Editor.` when vaults come from
+  `setup{ vaults }`) means setup is pending. Set Up and Find Note need the Rex app; ask
+  the user to run **Obsidian: Set Up…** from the palette.
 - Exit status 0 means the action worked; an error prints its message and exits non-zero.
 
 ## Read notes

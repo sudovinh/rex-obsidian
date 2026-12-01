@@ -13,7 +13,7 @@ All actions are in the palette under the Obsidian category.
 | `obsidian_quickadd` QuickAdd… | `choice`, `value_<name>` | Runs a QuickAdd choice in Obsidian. See [QuickAdd and Templater](quickadd-templater.md). |
 | `obsidian_switch` Switch Vault… | `vault` | Sets the default vault. |
 | `obsidian_remove_vault` Remove Vault… | `vault` | Forgets a saved vault; its files are left alone. |
-| `obsidian_editor` Set Editor… | `editor` | Sets the editor for all vaults; empty clears it. |
+| `obsidian_editor` Set Editor… | `editor` | Sets the editor for all vaults; it can't be cleared. `editor='$EDITOR'` uses your shell's editor; empty is an error. |
 | `obsidian_setup` Set Up… | | First-run setup. See [Install and setup](setup.md). |
 
 ## From the command line

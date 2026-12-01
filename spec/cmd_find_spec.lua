@@ -28,7 +28,7 @@ describe("find.run", function()
 
   local function opts()
     return config.validate(
-      { vaults = { { name = "v", path = vault } }, templates = "tpl" },
+      { vaults = { { name = "v", path = vault } }, editor = { "$EDITOR" }, templates = "tpl" },
       function() end
     )
   end

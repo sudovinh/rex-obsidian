@@ -52,18 +52,26 @@ amber install sudovinh/rex-obsidian
 **Obsidian: Set Up…** asks for:
 
 1. A vault. Vaults Obsidian knows about are listed. You can also type a folder path; it
-   must be absolute or start with `~`. A folder without `.obsidian` is accepted with a
-   warning in the Rex log.
-2. The editor command, such as `nvim`. The field starts with the saved editor, else
-   empty. Empty means `$VISUAL`, then `$EDITOR`, then `vi`, whatever they are when a
-   note opens.
+   must be absolute or start with `~`. A folder without `.obsidian` asks "Use it anyway"
+   or "Pick another folder".
+2. The editor, which is required. Pick "Use $EDITOR", which shows what your login shell's
+   `$VISUAL`, then `$EDITOR`, then `vi` currently resolves to and follows it each time a
+   note opens, or "Type a command…", such as `nvim`. That field starts with the saved
+   editor, else what `$EDITOR` resolves to. The command is split on spaces with no
+   quoting, so a path with spaces needs a wrapper script or symlink.
+   GUI editors (`code`, `cursor`, `subl`, `zed`, `mate`, `mvim`, `open`, `bbedit`, or any
+   command with `--wait` or `-w`) ask you to confirm: notes open in another app and the
+   pane waits until you close the file. "Pick another editor" returns to the editor pick.
 3. Daily note settings, only when the vault has neither core Daily Notes nor Periodic
    Notes turned on and `setup{ daily }` is not set. Pick the defaults (vault root,
    `YYYY-MM-DD`), a folder and format, or a QuickAdd choice that makes the note.
 
-It then shows a summary and saves. In a Rex app, Capture, Capture Task, New Note, Today,
-Find, Save Pane Output, QuickAdd, and Switch Vault start Set Up when no vault is saved.
-From `rex do` they fail instead, most with `No vault is configured. Run Obsidian: Set Up.`
+It then shows a summary, including the editor, and saves. Actions need a vault and an
+editor. In a Rex app, Capture, Capture Task, New Note, Today, Find, Save Pane Output,
+QuickAdd, and Switch Vault start Set Up when either is missing. Installs that saved no
+editor get Set Up once; with `setup{ vaults }` they only get the editor question. From
+`rex do` they fail instead, most with `No vault is configured. Run Obsidian: Set Up.` or
+`No editor is set. Run Obsidian: Set Up.` (`... Set Editor.` with `setup{ vaults }`).
 
 Daily settings entered here stay with that vault, even if you later turn on Daily Notes
 in Obsidian. Run Set Up on the vault again to change them.
@@ -80,7 +88,9 @@ folder are saved as `~/...`, so the file works on another machine with the same 
 - **Switch Vault…** sets the default. **Remove Vault…** forgets a vault and leaves its
   files alone; if it was the default, the first remaining vault becomes the default.
 - To move a vault, remove it and run Set Up on the new folder.
-- **Set Editor…** changes the editor for all vaults; an empty answer clears it.
+- **Set Editor…** changes the editor for all vaults. It can't be cleared; `editor='$EDITOR'`
+  (single quotes, so your shell leaves it alone) from the command line picks your shell's
+  editor, and an empty `editor=` is an error.
 
 `setup{ vaults = ... }` in `init.lua` replaces the saved vaults; Set Up, Switch Vault,
 and Remove Vault then refuse to run. `setup{ editor = ... }` makes Set Editor refuse.

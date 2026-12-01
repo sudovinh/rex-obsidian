@@ -36,7 +36,8 @@ Actions missing after a reload? See [Install and setup](docs/setup.md#if-the-act
 ## First run
 
 Run **Obsidian: Set Up…** from the palette. It asks for your vault, the editor to open
-notes in (such as `nvim`), and where daily notes go if Obsidian's Daily Notes is off.
+notes in (your `$EDITOR` or a command such as `nvim`; required), and where daily notes go
+if Obsidian's Daily Notes is off.
 
 ## Try it
 
