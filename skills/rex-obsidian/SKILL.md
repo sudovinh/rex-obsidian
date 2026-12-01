@@ -36,6 +36,9 @@ actions take `title` and `template`, QuickAdd actions take `value_<name>`.
 - `obsidian_save_output` saves the pane it runs from when that is a terminal, else the
   focused pane, so run from your own pane it may save your own output. It writes the
   text as-is into a vault that is often synced; check for secrets first.
+- Actions need a vault and an editor. Without them `rex do` fails with `No vault is
+  configured. Run Obsidian: Set Up.` or `No editor is set. Run Obsidian: Set Up.` (`...
+  Set Editor.` when vaults come from `setup{ vaults }`); ask the user to run it.
 - `rex do` turns `true`, `1.10`, or `1e3` into booleans and numbers. For exact text,
   pass JSON: `rex do obsidian_capture --args '{"text":"1.10"}'`.
 - `No vault is configured. Run Obsidian: Set Up.` means first-run setup is pending.
