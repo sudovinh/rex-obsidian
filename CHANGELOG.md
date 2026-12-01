@@ -8,7 +8,11 @@
   and warns about GUI editors that open notes outside Rex.
 - Folders without `.obsidian` ask before use.
 - The Set Up summary shows the editor.
-- Set Editor no longer clears the editor; `editor=$EDITOR` picks the shell fallback.
+- Set Editor no longer clears the editor; `editor='$EDITOR'` picks the shell fallback.
+- `rex do` actions fail until Set Up runs once on installs with no saved editor.
+- Set Up asks daily settings again for vaults without Daily Notes.
+- A state file saved with "Use $EDITOR" (`["$EDITOR"]`) breaks note opening on 0.1.4 and
+  older if the file is shared across machines.
 
 ## 0.1.4 - 2026-11-28
 

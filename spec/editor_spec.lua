@@ -28,6 +28,30 @@ describe("editor", function()
     assert.equal("-lic", fake.execs[1][2])
   end)
 
+  it("hands the login shell a sh -c script, not POSIX syntax", function()
+    local fake = helper.fake_rex()
+    editor.resolve({ SHELL = "/usr/bin/fish" })
+    assert.truthy(fake.execs[1][3]:find("^sh %-c '.*'$"))
+    assert.is_nil(fake.execs[1][3]:find("^[^']*%${"))
+  end)
+
+  it("uses the marker even when the shell exits non-zero", function()
+    helper.fake_rex({
+      exec = function(argv)
+        if argv[2] == "-lic" then
+          return {
+            code = 1,
+            stdout = "\n@@REXED@@nvim\n",
+            stderr = "",
+            ok = false,
+            timed_out = false,
+          }
+        end
+      end,
+    })
+    assert.equal("nvim", editor.resolve({ SHELL = "/bin/zsh" }))
+  end)
+
   it("returns nil when the shell fails", function()
     helper.fake_rex({ shell_editor = false })
     assert.is_nil(editor.resolve({ SHELL = "/bin/zsh" }))
@@ -95,6 +119,12 @@ describe("editor.ask", function()
   it("confirms when $EDITOR is a GUI editor", function()
     local argv = ask({ answers = { "env", "use" }, shell_editor = "code --wait" })
     assert.same({ "$EDITOR" }, argv)
+  end)
+
+  it("confirms a typed $EDITOR that resolves to a GUI editor", function()
+    local argv, _, f = ask({ answers = { "type", "$EDITOR", "use" }, shell_editor = "code --wait" })
+    assert.same({ "$EDITOR" }, argv)
+    assert.equal("Opens outside Rex", f.prompts[3].title)
   end)
 
   it("goes back from the GUI warning", function()

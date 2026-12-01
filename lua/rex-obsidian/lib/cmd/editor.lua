@@ -25,7 +25,7 @@ function M.run(opts, ctx, args)
   if args.editor ~= nil then
     editor = editor_lib.split(tostring(args.editor))
     if #editor == 0 then
-      error("Set Editor needs a command; editor=$EDITOR uses your shell's.", 0)
+      error("Set Editor needs a command; editor='$EDITOR' uses your shell's.", 0)
     end
   elseif ui.headless(ctx) then
     error("Set Editor needs editor=<command> when run from the command line.", 0)

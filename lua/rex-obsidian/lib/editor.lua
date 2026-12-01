@@ -7,7 +7,8 @@ local M = {}
 M.ENV = "$EDITOR"
 
 local MARK = "@@REXED@@"
-local LOOKUP = 'printf "\\n' .. MARK .. '%s\\n" "${VISUAL:-${EDITOR:-vi}}"'
+-- Run through sh so fish and nu don't need to parse the POSIX expansion.
+local LOOKUP = "sh -c 'printf \"\\n" .. MARK .. '%s\\n" "${VISUAL:-${EDITOR:-vi}}"\''
 
 local GUI = {}
 for _, name in ipairs({ "code", "cursor", "subl", "zed", "mate", "mvim", "open", "bbedit" }) do
@@ -40,7 +41,7 @@ function M.resolve(env)
     shell = "/bin/sh"
   end
   local res = fs.exec({ shell, "-lic", LOOKUP }, 5)
-  if not res or not res.ok then
+  if not res or res.timed_out then
     return nil
   end
   local out = res.stdout or ""
@@ -103,16 +104,19 @@ function M.ask(env, saved, title)
     local argv, gui
     if choice == "env" then
       argv = { M.ENV }
-      gui = resolved and M.is_gui(M.split(resolved))
     else
       local text = ui.input({ title = title, placeholder = "Such as nvim", value = start })
       if text == nil then
         return nil
       end
       argv = M.split(text)
-      gui = M.is_gui(argv)
     end
     if #argv > 0 then
+      if M.is_env(argv) then
+        gui = resolved and M.is_gui(M.split(resolved))
+      else
+        gui = M.is_gui(argv)
+      end
       if not gui then
         return argv, resolved
       end

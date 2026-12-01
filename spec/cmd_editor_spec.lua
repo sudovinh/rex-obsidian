@@ -82,7 +82,7 @@ describe("editor.run", function()
     assert.same({ "$EDITOR" }, read_state().editor)
     assert.has_error(function()
       editor.run(opts(), cli, { editor = "" })
-    end, "Set Editor needs a command; editor=$EDITOR uses your shell's.")
+    end, "Set Editor needs a command; editor='$EDITOR' uses your shell's.")
     assert.equal(0, #f.prompts)
   end)
 
