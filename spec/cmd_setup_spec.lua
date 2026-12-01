@@ -47,10 +47,15 @@ describe("setup.run", function()
     helper.restore()
   end)
 
-  local function fake(answers, env)
+  local function fake(answers, env, shell_editor)
     env = env or {}
     env.HOME = home
-    return helper.fake_rex({ env = env, uname = "Linux", answers = answers })
+    return helper.fake_rex({
+      env = env,
+      uname = "Linux",
+      answers = answers,
+      shell_editor = shell_editor,
+    })
   end
 
   it("saves the picked vault as default with the editor", function()
@@ -146,16 +151,40 @@ describe("setup.run", function()
     end, "No folder at /nope")
   end)
 
-  it("warns when the folder has no .obsidian", function()
+  it("asks before using a folder without .obsidian", function()
     local dir = home .. "/plain"
     os.execute("mkdir -p '" .. dir .. "'")
-    local f = fake({ dir, "type", "nvim", "defaults", "save" })
+    local f = fake({ dir, "use", "type", "nvim", "defaults", "save" })
     assert.is_true(setup.run(opts(), {}))
-    assert.equal("warn", f.logs[#f.logs].level)
-    assert.equal(
-      "rex-obsidian: " .. dir .. " has no .obsidian folder; is it an Obsidian vault?",
-      f.logs[#f.logs].msg
-    )
+    assert.equal("Obsidian: Set Up: Not an Obsidian vault", f.prompts[2].title)
+    assert.same({ "use", "back" }, { f.prompts[2].items[1].id, f.prompts[2].items[2].id })
+    assert.equal("Use it anyway", f.prompts[2].items[1].title)
+    assert.equal(dir, f.prompts[2].items[1].subtitle)
+    assert.equal("Pick another folder", f.prompts[2].items[2].title)
+    for _, l in ipairs(f.logs) do
+      assert.not_equal("warn", l.level)
+    end
+    assert.equal("~/plain", read_state(home).vaults[1].path)
+  end)
+
+  it("picks another folder after going back", function()
+    local dir = home .. "/plain"
+    local vault = vault_with_daily(home)
+    os.execute("mkdir -p '" .. dir .. "'")
+    fake({ dir, "back", vault, "type", "nvim", "save" })
+    assert.is_true(setup.run(opts(), {}))
+    assert.equal("~/vault", read_state(home).vaults[1].path)
+  end)
+
+  it("shows the editor in the summary", function()
+    local f = fake({ FIXTURE, "env", "defaults", "save" }, nil, "vim")
+    assert.is_true(setup.run(opts(), {}))
+    local item = f.prompts[4].items[2]
+    assert.equal("editor", item.id)
+    assert.equal("Editor", item.title)
+    assert.equal("document", item.icon)
+    assert.equal("$EDITOR (vim)", item.detail)
+    assert.same({ "$EDITOR" }, read_state(home).editor)
   end)
 
   it("offers daily options when the vault has no daily settings", function()

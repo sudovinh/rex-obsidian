@@ -43,7 +43,7 @@ local function vault_items(state, sys)
   return items
 end
 
-local function ask_vault(state, sys)
+local function ask_vault_once(state, sys)
   local answer = ui.pick({
     title = TITLE .. ": Vault",
     placeholder = "Pick a vault or type a folder path",
@@ -68,12 +68,30 @@ local function ask_vault(state, sys)
     error("No folder at " .. path, 0)
   end
   if not fs.is_dir(path .. "/.obsidian") then
-    rex.log(
-      "warn",
-      "rex-obsidian: " .. path .. " has no .obsidian folder; is it an Obsidian vault?"
-    )
+    local ok = ui.pick({
+      title = TITLE .. ": Not an Obsidian vault",
+      items = {
+        { id = "use", title = "Use it anyway", subtitle = path },
+        { id = "back", title = "Pick another folder" },
+      },
+    })
+    if ok == nil then
+      return nil
+    elseif ok == "back" then
+      return nil, true
+    end
   end
   return path
+end
+
+-- Asks until the folder is accepted; nil if cancelled.
+local function ask_vault(state, sys)
+  while true do
+    local path, again = ask_vault_once(state, sys)
+    if not again then
+      return path
+    end
+  end
 end
 
 -- Reuses the saved name for a known path; otherwise the folder name, made unique.
@@ -150,9 +168,10 @@ local function describe_daily(d)
   return (d.folder ~= "" and d.folder or "vault root") .. ", " .. d.format
 end
 
-local function confirm(path, s, choice_count)
+local function confirm(path, s, choice_count, editor_detail)
   local items = {
     { id = "save", title = "Save", subtitle = path, icon = "star" },
+    { id = "editor", title = "Editor", icon = "document", detail = editor_detail },
     { id = "daily", title = "Daily notes", icon = "clock", detail = describe_daily(s.daily) },
     {
       id = "templates",
@@ -219,7 +238,7 @@ function M.run(opts, ctx, sys)
   if not path then
     return nil
   end
-  local editor = editor_lib.ask(sys.env, state.editor)
+  local editor, resolved = editor_lib.ask(sys.env, state.editor)
   if not editor then
     return nil
   end
@@ -243,7 +262,7 @@ function M.run(opts, ctx, sys)
     s = settings.resolve(files, overrides)
   end
   s.quickadd = qa_on
-  if not confirm(path, s, #items) then
+  if not confirm(path, s, #items, editor_lib.describe(editor, resolved)) then
     return nil
   end
 
