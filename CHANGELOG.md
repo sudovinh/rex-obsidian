@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.1.5 - 2026-12-01
 
 - Set Up and actions require a confirmed editor; installs without a saved one get Set Up
   once.
