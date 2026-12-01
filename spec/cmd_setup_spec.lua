@@ -55,7 +55,7 @@ describe("setup.run", function()
 
   it("saves the picked vault as default with the editor", function()
     local vault = vault_with_daily(home)
-    local f = fake({ vault, "nvim", "save" })
+    local f = fake({ vault, "type", "nvim", "save" })
     assert.is_true(setup.run(opts(), {}))
     assert.same({
       version = 1,
@@ -63,43 +63,22 @@ describe("setup.run", function()
       vaults = { { name = "vault", path = "~/vault" } },
       editor = { "nvim" },
     }, read_state(home))
-    assert.equal(3, #f.prompts)
+    assert.equal(4, #f.prompts)
   end)
 
   it("splits a typed editor on spaces", function()
     local vault = vault_with_daily(home)
-    fake({ vault, "code  -w", "save" })
+    fake({ vault, "type", "code  -w", "use", "save" })
     assert.is_true(setup.run(opts(), {}))
     assert.same({ "code", "-w" }, read_state(home).editor)
-  end)
-
-  it("starts the editor empty and shows what empty means", function()
-    local vault = vault_with_daily(home)
-    local f = fake({ vault, "", "save" }, { VISUAL = "", EDITOR = "code --wait" })
-    assert.is_true(setup.run(opts(), {}))
-    assert.is_nil(f.prompts[2].value)
-    assert.equal(
-      "Leave empty to use $VISUAL, $EDITOR, or vi (now: code --wait)",
-      f.prompts[2].placeholder
-    )
-    assert.is_nil(read_state(home).editor)
-  end)
-
-  it("leaves the editor empty without VISUAL or EDITOR and saves none", function()
-    local vault = vault_with_daily(home)
-    local f = fake({ vault, "", "save" })
-    assert.is_true(setup.run(opts(), {}))
-    assert.is_nil(f.prompts[2].value)
-    assert.equal("Leave empty to use $VISUAL, $EDITOR, or vi", f.prompts[2].placeholder)
-    assert.is_nil(read_state(home).editor)
   end)
 
   it("fills in the saved editor when run again", function()
     local vault = vault_with_daily(home)
     helper.write(state_file(home), helper.json.encode({ version = 1, editor = { "code", "-w" } }))
-    local f = fake({ vault, "code -w", "save" }, { EDITOR = "nano" })
+    local f = fake({ vault, "type", "code -w", "use", "save" }, { EDITOR = "nano" })
     assert.is_true(setup.run(opts(), {}))
-    assert.equal("code -w", f.prompts[2].value)
+    assert.equal("code -w", f.prompts[3].value)
     assert.same({ "code", "-w" }, read_state(home).editor)
   end)
 
@@ -111,7 +90,7 @@ describe("setup.run", function()
   end)
 
   it("writes nothing when the summary is cancelled", function()
-    fake({ FIXTURE, "nvim", "defaults", { nil, "cancelled" } })
+    fake({ FIXTURE, "type", "nvim", "defaults", { nil, "cancelled" } })
     assert.is_nil(setup.run(opts(), {}))
     assert.is_false(exists(state_file(home)))
   end)
@@ -122,7 +101,7 @@ describe("setup.run", function()
       state_file(home),
       helper.json.encode({ version = 1, default = "a", vaults = { { name = "a", path = "/a" } } })
     )
-    fake({ vault, "nvim", "save" })
+    fake({ vault, "type", "nvim", "save" })
     assert.is_true(setup.run(opts(), {}))
     local s = read_state(home)
     assert.same({ { name = "a", path = "/a" }, { name = "vault", path = "~/vault" } }, s.vaults)
@@ -155,7 +134,7 @@ describe("setup.run", function()
 
   it("accepts a typed path with ~", function()
     vault_with_daily(home)
-    fake({ { text = " ~/vault " }, "nvim", "save" })
+    fake({ { text = " ~/vault " }, "type", "nvim", "save" })
     assert.is_true(setup.run(opts(), {}))
     assert.equal("~/vault", read_state(home).vaults[1].path)
   end)
@@ -170,7 +149,7 @@ describe("setup.run", function()
   it("warns when the folder has no .obsidian", function()
     local dir = home .. "/plain"
     os.execute("mkdir -p '" .. dir .. "'")
-    local f = fake({ dir, "nvim", "defaults", "save" })
+    local f = fake({ dir, "type", "nvim", "defaults", "save" })
     assert.is_true(setup.run(opts(), {}))
     assert.equal("warn", f.logs[#f.logs].level)
     assert.equal(
@@ -180,10 +159,10 @@ describe("setup.run", function()
   end)
 
   it("offers daily options when the vault has no daily settings", function()
-    local f = fake({ FIXTURE, "nvim", "custom", "Journal/", "YYYY/MM-DD", "save" })
+    local f = fake({ FIXTURE, "type", "nvim", "custom", "Journal/", "YYYY/MM-DD", "save" })
     assert.is_true(setup.run(opts(), {}))
     local titles = {}
-    for _, item in ipairs(f.prompts[3].items) do
+    for _, item in ipairs(f.prompts[4].items) do
       titles[#titles + 1] = item.title
     end
     assert.same({
@@ -197,11 +176,11 @@ describe("setup.run", function()
   end)
 
   it("stores a QuickAdd choice for Today", function()
-    local f = fake({ FIXTURE, "nvim", "quickadd", "Open Daily", "save" })
+    local f = fake({ FIXTURE, "type", "nvim", "quickadd", "Open Daily", "save" })
     assert.is_true(setup.run(opts(), {}))
     assert.same({ quickadd = "Open Daily" }, read_state(home).vaults[1].daily)
     local ids = {}
-    for _, item in ipairs(f.prompts[4].items) do
+    for _, item in ipairs(f.prompts[5].items) do
       ids[item.id] = true
     end
     assert.is_true(ids["Open Daily"])
@@ -209,17 +188,17 @@ describe("setup.run", function()
   end)
 
   it("hides the QuickAdd option when QuickAdd is turned off", function()
-    local f = fake({ FIXTURE, "nvim", "defaults", "save" })
+    local f = fake({ FIXTURE, "type", "nvim", "defaults", "save" })
     assert.is_true(setup.run(opts({ quickadd = false }), {}))
-    assert.equal(2, #f.prompts[3].items)
+    assert.equal(2, #f.prompts[4].items)
     assert.is_nil(read_state(home).vaults[1].daily)
   end)
 
   it("shows a summary before saving", function()
-    local f = fake({ FIXTURE, "nvim", "defaults", "save" })
+    local f = fake({ FIXTURE, "type", "nvim", "defaults", "save" })
     assert.is_true(setup.run(opts(), {}))
     local details = {}
-    for _, item in ipairs(f.prompts[4].items) do
+    for _, item in ipairs(f.prompts[5].items) do
       details[item.id] = item.detail
     end
     assert.equal("vault root, YYYY-MM-DD", details.daily)
@@ -235,7 +214,7 @@ describe("setup.run", function()
     }
     for _, text in ipairs({ "{nope", '{"version":2}' }) do
       helper.write(state_file(home), text)
-      local f = fake({ FIXTURE, "nvim", "defaults", "save" })
+      local f = fake({ FIXTURE, "type", "nvim", "defaults", "save" })
       assert.has_error(function()
         setup.run(opts(), {})
       end, "Could not read " .. state_file(home) .. ": " .. why[text] .. ". Fix or remove it.")
@@ -253,7 +232,7 @@ describe("setup.run", function()
         vaults = { { name = "a", path = "/a", daily = { folder = "A" } } },
       })
     )
-    fake({ FIXTURE, "nvim", "custom", "B", "YYYY", "save" })
+    fake({ FIXTURE, "type", "nvim", "custom", "B", "YYYY", "save" })
     assert.is_true(setup.run(opts(), {}))
     local s = read_state(home)
     assert.same({ folder = "A" }, s.vaults[1].daily)
@@ -269,7 +248,7 @@ describe("setup.run", function()
         vaults = { { name = "vault", path = vault, daily = { folder = "Old" } } },
       })
     )
-    fake({ vault, "nvim", "save" })
+    fake({ vault, "type", "nvim", "save" })
     assert.is_true(setup.run(opts(), {}))
     assert.is_nil(read_state(home).vaults[1].daily)
   end)
@@ -304,7 +283,7 @@ describe("runtime.ensure with onboarding", function()
     local f = helper.fake_rex({
       env = { HOME = home },
       uname = "Linux",
-      answers = { vault, "nvim", "save" },
+      answers = { vault, "type", "nvim", "save" },
     })
     local run = assert(runtime.ensure(opts(), {}, nil))
     assert.equal(vault, run.vault.path)

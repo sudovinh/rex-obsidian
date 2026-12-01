@@ -71,4 +71,70 @@ function M.describe(argv, resolved)
   return table.concat(argv, " ")
 end
 
+function M.split(command)
+  local argv = {}
+  for word in command:gmatch("%S+") do
+    argv[#argv + 1] = word
+  end
+  return argv
+end
+
+-- Asks which editor to use. Returns argv ({ ENV } for the shell's), resolved; nil if
+-- cancelled. ui requires this module, so it loads here to avoid a cycle.
+function M.ask(env, saved, title)
+  local ui = require("rex-obsidian.lib.ui")
+  title = title or "Obsidian: Set Up: Editor"
+  local resolved = M.resolve(env)
+  local start = resolved
+  if saved and not M.is_env(saved) then
+    start = table.concat(saved, " ")
+  end
+  while true do
+    local choice = ui.pick({
+      title = title,
+      items = {
+        { id = "env", title = "Use $EDITOR", detail = "now: " .. (resolved or "unknown") },
+        { id = "type", title = "Type a command…" },
+      },
+    })
+    if choice == nil then
+      return nil
+    end
+    local argv, gui
+    if choice == "env" then
+      argv = { M.ENV }
+      gui = resolved and M.is_gui(M.split(resolved))
+    else
+      local text = ui.input({ title = title, placeholder = "Such as nvim", value = start })
+      if text == nil then
+        return nil
+      end
+      argv = M.split(text)
+      gui = M.is_gui(argv)
+    end
+    if #argv > 0 then
+      if not gui then
+        return argv, resolved
+      end
+      local ok = ui.pick({
+        title = "Opens outside Rex",
+        items = {
+          {
+            id = "use",
+            title = "Use it anyway",
+            subtitle = "Notes open in another app; the pane waits until you close the file.",
+          },
+          { id = "back", title = "Pick another editor" },
+        },
+      })
+      if ok == nil then
+        return nil
+      end
+      if ok == "use" then
+        return argv, resolved
+      end
+    end
+  end
+end
+
 return M
