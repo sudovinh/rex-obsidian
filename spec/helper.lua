@@ -189,6 +189,16 @@ function helper.fake_rex(opts)
         return res, err
       end
     end
+    if argv[2] == "-lic" then
+      local x = opts.shell_editor
+      if x == nil then
+        x = "vi"
+      end
+      if x == false then
+        return { code = 1, stdout = "", stderr = "", ok = false, timed_out = false }
+      end
+      return canned("noise\n@@REXED@@" .. x .. "\n")
+    end
     if opts.env and #argv == 1 and argv[1] == "env" then
       return env_lines(opts.env)
     end

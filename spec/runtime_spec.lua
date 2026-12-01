@@ -203,6 +203,16 @@ describe("ui.open", function()
     assert.same({ name = "focus_block", args = { block_id = "block:9" } }, fake.calls[2])
   end)
 
+  it("uses the shell fallback for the $EDITOR marker", function()
+    fake = helper.fake_rex()
+    ui.open(run_with({ editor = { "$EDITOR" } }), "Note.md", {})
+    assert.same({
+      command = { "sh", "-c", 'exec ${VISUAL:-${EDITOR:-vi}} "$1"', "_", "/v/Note.md" },
+      cwd = "/v",
+      interactive = true,
+    }, fake.calls[1].args.layout.options)
+  end)
+
   it("uses the configured editor", function()
     fake = helper.fake_rex()
     ui.open(run_with({ editor = { "nvim" } }), "Note.md", {})
