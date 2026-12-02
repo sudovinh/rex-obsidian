@@ -26,8 +26,9 @@ prompt.
 | Set the editor notes open in | `rex do obsidian_editor editor="nvim"` |
 
 Users can add custom actions in `setup{ actions = ... }`; `rex actions` lists every
-registered `obsidian_*` and custom name. Custom capture actions take `text` and `note`, new-note
-actions take `title`, `template`, and `folder`, QuickAdd actions take `value_<name>`.
+registered `obsidian_*` and custom name. Custom capture actions take `text` and `note`,
+new-note actions take `title`, `template`, and `folder`, QuickAdd actions take
+`value_<name>`.
 
 ## Gotchas
 

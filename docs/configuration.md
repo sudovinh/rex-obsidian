@@ -49,7 +49,8 @@ require("rex-obsidian").setup{
 - `templates`: templates folder. Default: core Templates, then Templater, then QuickAdd.
 - `save_output.lines`: how many lines to save. `save_output.folder`: where to save them;
   default is the new-note location.
-- `choose_location`: `false` stops New Note, Save Pane Output, and Capture from asking
+- `choose_location`: `false` stops New Note, Save Pane Output, Capture, and Capture
+  Task from asking
   where to save; they use their defaults. Default `true`.
 - `quickadd`: `false` removes the QuickAdd action. Without it, the action is always
   listed and fails in a vault without QuickAdd. Custom `quickadd` actions stay and fail
@@ -92,5 +93,5 @@ actions = {
 - `quickadd` is a choice name.
 
 Custom actions appear in the palette under Obsidian. From `rex do`, capture actions take
-`text` and `note`, new-note actions take `title`, `template`, and `folder`, and QuickAdd actions take
-`value_<name>`.
+`text` and `note`, new-note actions take `title`, `template`, and `folder`, and QuickAdd
+actions take `value_<name>`.

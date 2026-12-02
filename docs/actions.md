@@ -25,9 +25,8 @@ rex do obsidian_capture text="call Sam"
 rex do obsidian_new title="Project kickoff" template=Meeting
 ```
 
-From `rex do`, a missing argument is an error, not a prompt. Find and Set Up need a Rex
-app. New Note uses no template unless `template=` is given. Without `folder=` or
-`note=`, the default location is used.
+From `rex do`, a missing argument is an error, not a prompt, except `folder=` and
+`note=`, which fall back to the default. Find and Set Up need a Rex app. New Note uses no template unless `template=` is given.
 
 `rex do` turns values like `1.10` or `true` into numbers or booleans, so `1.10` arrives
 as `1.1`. For exact text, pass JSON:
@@ -43,9 +42,9 @@ rex do obsidian_capture --args '{"text":"1.10"}'
   behavior. The lists come from the open vault and hide dot folders, the templates
   folder, and Obsidian's Excluded files. The root shows as `/`. Typing filters; a path
   that doesn't exist is created (the folder, or an empty note). Paths outside the vault
-  are refused. With only one choice there is no question. Large vaults show the most
-  recent entries that fit, like Find; typing reaches the rest. Custom actions with
-  `new.folder` or `capture.target` never ask. Turn the questions off with
+  are refused. With only one choice there is no question. Large vaults show the first
+  few hundred folders (alphabetical) or the newest notes that fit; typing reaches the
+  rest. Custom actions with `new.folder` or `capture.target` never ask where to save. Turn the questions off with
   `choose_location = false`.
 - New notes go to the folder set in Obsidian's "Default location for new notes" when it
   is "In the folder specified below", otherwise the vault root. Titles are cleaned of
