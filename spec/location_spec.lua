@@ -58,6 +58,45 @@ describe("location", function()
       assert.equal("folder", items[1].icon)
     end)
 
+    it("lists the last folder first", function()
+      local f = fake({ "a" })
+      location.folder(make_run(), {}, {}, "a", nil, "b [x]")
+      local items = f.prompts[1].items
+      assert.same({ "b [x]", "a", "/" }, ids(items))
+      assert.same({ "last used", "default" }, { items[1].detail, items[2].detail })
+    end)
+
+    it("lists one item when last equals default", function()
+      local f = fake({ "a" })
+      location.folder(make_run(), {}, {}, "a", nil, "a")
+      local items = f.prompts[1].items
+      assert.same({ "a", "/", "b [x]" }, ids(items))
+      assert.equal("default", items[1].detail)
+    end)
+
+    it("lists the root as last used", function()
+      local f = fake({ "a" })
+      location.folder(make_run(), {}, {}, "a", nil, "")
+      local items = f.prompts[1].items
+      assert.same({ "/", "a", "b [x]" }, ids(items))
+      assert.equal("last used", items[1].detail)
+      assert.equal("default", items[2].detail)
+    end)
+
+    it("ignores a last folder that is gone", function()
+      local f = fake({ "a" })
+      location.folder(make_run(), {}, {}, "a", nil, "nope")
+      assert.same({ "a", "/", "b [x]" }, ids(f.prompts[1].items))
+    end)
+
+    it("reports asked only for picks", function()
+      fake({ "a", { text = "new" } })
+      assert.same({ "a", true }, { location.folder(make_run(), {}, {}, "") })
+      assert.same({ "new", true }, { location.folder(make_run(), {}, {}, "") })
+      assert.is_nil(select(2, location.folder(make_run(), {}, { folder = "a" }, "")))
+      assert.is_nil(select(2, location.folder(make_run(), { origin = "cli" }, {}, "a")))
+    end)
+
     it("returns the root as an empty string", function()
       fake({ "/" })
       assert.equal("", location.folder(make_run(), {}, {}, "a"))

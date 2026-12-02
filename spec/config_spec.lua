@@ -332,6 +332,19 @@ describe("config", function()
       }, config.encode_state(s))
     end)
 
+    it("round-trips last_folders with ~ keys", function()
+      local s = config.decode_state({ version = 1, last_folders = { ["~/v"] = "a/b" } }, "/h")
+      assert.same({ ["/h/v"] = "a/b" }, s.last_folders)
+      assert.same({ ["~/v"] = "a/b" }, config.encode_state(s, "/h").last_folders)
+    end)
+
+    it("drops malformed last_folders", function()
+      assert.same({}, config.decode_state({ version = 1, last_folders = "x" }).last_folders)
+      local s = config.decode_state({ version = 1, last_folders = { ["~/v"] = 3 } }, "/h")
+      assert.same({}, s.last_folders)
+      assert.is_nil(config.encode_state(s, "/h").last_folders)
+    end)
+
     it("clears a default naming no vault", function()
       local s = config.decode_state({
         version = 1,

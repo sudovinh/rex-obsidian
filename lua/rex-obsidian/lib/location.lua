@@ -58,16 +58,22 @@ local function list_folders(run)
   return findlist.parse_folders(res.stdout, run.vault.path)
 end
 
-local function folder_item(id, default)
-  local item = { id = id, title = id == "/" and "/ (vault root)" or id, icon = "folder" }
-  if id == (default == "" and "/" or default) then
-    item.detail = "default"
-  end
-  return item
+local function as_id(rel)
+  return rel == "" and "/" or rel
 end
 
--- default is a vault-relative folder ("" is the root). Nil means cancelled.
-function M.folder(run, ctx, args, default, title)
+local function folder_item(id, detail)
+  return {
+    id = id,
+    title = id == "/" and "/ (vault root)" or id,
+    icon = "folder",
+    detail = detail,
+  }
+end
+
+-- default is a vault-relative folder ("" is the root); last, if set, is listed first.
+-- Returns the folder (nil if cancelled) and whether it was chosen in the list.
+function M.folder(run, ctx, args, default, title, last)
   default = trim(default or ""):gsub("^/+", ""):gsub("/+$", "")
   local given = args and args.folder
   if given ~= nil then
@@ -81,21 +87,32 @@ function M.folder(run, ctx, args, default, title)
     rex.log("warn", "rex-obsidian: could not list folders: " .. tostring(err))
     return default
   end
-  if #folders == 0 and default == "" then
+  -- Lead items: last used (if it still exists), the default, then the root.
+  local leads, details = {}, {}
+  local function lead(id, detail)
+    if not details[id] then
+      leads[#leads + 1] = id
+      details[id] = detail or false
+    end
+  end
+  if last and last ~= default and fs.is_dir(paths.join(run.vault.path, last)) then
+    lead(as_id(last), "last used")
+  end
+  lead(as_id(default), "default")
+  lead("/")
+  if #folders == 0 and #leads == 1 then
     return default
   end
-  local first = default == "" and "/" or default
-  local items = { folder_item(first, default) }
-  local bytes = #rex.json.encode(items[1]) + 1
-  if first ~= "/" then
-    items[2] = folder_item("/", default)
-    bytes = bytes + #rex.json.encode(items[2]) + 1
+  local items, bytes = {}, 0
+  for _, id in ipairs(leads) do
+    items[#items + 1] = folder_item(id, details[id] or nil)
+    bytes = bytes + #rex.json.encode(items[#items]) + 1
   end
   local total = #items
   for _, rel in ipairs(folders) do
-    if rel ~= first then
+    if details[rel] == nil then
       total = total + 1
-      local item = folder_item(rel, default)
+      local item = folder_item(rel)
       bytes = bytes + #rex.json.encode(item) + 1
       if #items < find().MAX_ITEMS and bytes <= M.MAX_BYTES and #items == total - 1 then
         items[#items + 1] = item
@@ -121,14 +138,14 @@ function M.folder(run, ctx, args, default, title)
       return nil
     end
     if text == "/" then
-      return ""
+      return "", true
     end
-    return clean(run, text)
+    return clean(run, text), true
   end
   if answer == "/" then
-    return ""
+    return "", true
   end
-  return answer
+  return answer, true
 end
 
 -- Note target for typed text: an existing note by name, else a new .md path.
