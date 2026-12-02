@@ -39,8 +39,8 @@ rex do obsidian_capture --args '{"text":"1.10"}'
 ## Details
 
 - Where to save: New Note and Save Pane Output ask for a folder; Capture and Capture
-  Task ask for a note. The default is first, marked default; Enter keeps the old
-  behavior. The lists come from the open vault and hide dot folders, the templates
+  Task ask for a note. Enter takes the first item: the default, or in New Note the last
+  folder picked in this vault (the default stays in the list). The lists come from the open vault and hide dot folders, the templates
   folder, and Obsidian's Excluded files. The root shows as `/`. Typing filters; a path
   that doesn't exist is created (the folder, or an empty note). `/x` means `x` in the
   vault; paths outside the vault are refused. If the list can't be read, the default is
