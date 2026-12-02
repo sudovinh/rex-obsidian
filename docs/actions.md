@@ -6,7 +6,7 @@ All actions are in the palette under the Obsidian category.
 | --- | --- | --- |
 | `obsidian_capture` Capture… | `text`, `note` | Appends a line to today's daily note, or to the note set in `capture.target`. Asks which note. |
 | `obsidian_task` Capture Task… | `text`, `note` | Same, formatted `- [ ] text`. |
-| `obsidian_new` New Note… | `title`, `template`, `folder` | Creates a note, optionally from a template, and opens it. Asks which folder. |
+| `obsidian_new` New Note… | `title`, `template`, `folder` | Creates a note, optionally from a template, and opens it. Asks which folder, starting at the last one picked in this vault. |
 | `obsidian_today` Today | | Opens today's daily note, creating it if missing. |
 | `obsidian_find` Find Note… | | Picks a note to open. Typed text opens the note with that name or path, else creates it. |
 | `obsidian_save_output` Save Pane Output… | `title`, `folder` | Saves a terminal pane's recent output as a note, without opening it. Asks which folder. |

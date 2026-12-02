@@ -229,6 +229,63 @@ describe("note commands", function()
         assert.is_true(exists(vault .. "/Ideas/Standup.md"))
       end)
 
+      local function state_file()
+        return home .. "/.config/rex/rex-obsidian.json"
+      end
+
+      local function read_state()
+        return helper.json.decode(helper.read(state_file()))
+      end
+
+      it("remembers the folder picked in the list, for setup{ vaults }", function()
+        fake({ "Meetings", "Standup" })
+        note.new(opts(), {}, {})
+        assert.same({ ["~/vault"] = "Meetings" }, read_state().last_folders)
+        local f = fake({ "Ideas", "Next" })
+        note.new(opts(), {}, {})
+        assert.equal("Meetings", f.prompts[1].items[1].id)
+        assert.equal("last used", f.prompts[1].items[1].detail)
+        assert.same({ ["~/vault"] = "Ideas" }, read_state().last_folders)
+      end)
+
+      it("does not remember folder= or rex do", function()
+        fake({ "Standup" })
+        note.new(opts(), {}, { folder = "Ideas" })
+        note.new(opts(), { origin = "cli" }, { title = "x" })
+        assert.is_false(exists(state_file()))
+      end)
+
+      it("keeps other state and other vaults", function()
+        helper.write(
+          state_file(),
+          helper.json.encode({
+            version = 1,
+            default = "a",
+            vaults = { { name = "a", path = "/a" } },
+            editor = { "vi" },
+            custom = "keep",
+            last_folders = { ["~/other"] = "X" },
+          })
+        )
+        fake({ "Meetings", "Standup" })
+        note.new(opts(), {}, {})
+        local st = read_state()
+        assert.same({ ["~/other"] = "X", ["~/vault"] = "Meetings" }, st.last_folders)
+        assert.equal("a", st.default)
+        assert.same({ { name = "a", path = "/a" } }, st.vaults)
+        assert.same({ "vi" }, st.editor)
+        assert.equal("keep", st.custom)
+      end)
+
+      it("pinned folder neither uses nor saves the last folder", function()
+        local saved = helper.json.encode({ version = 1, last_folders = { ["~/vault"] = "Ideas" } })
+        helper.write(state_file(), saved)
+        local f = fake({ "Standup" })
+        note.new(opts(), {}, {}, { folder = "Meetings" })
+        assert.equal(1, #f.prompts)
+        assert.same({ ["~/vault"] = "Ideas" }, read_state().last_folders)
+      end)
+
       it("creates a missing default folder", function()
         helper.write(
           vault .. "/.obsidian/app.json",

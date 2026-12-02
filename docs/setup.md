@@ -91,6 +91,8 @@ folder are saved as `~/...`, so the file works on another machine with the same 
 - **Set Editor…** changes the editor for all vaults. It can't be cleared; `editor='$EDITOR'`
   (single quotes, so your shell leaves it alone) from the command line picks your shell's
   editor, and an empty `editor=` is an error.
+- New Note saves the last folder picked in its list under `last_folders`, per vault.
+  `folder=` and `rex do` don't change it.
 
 `setup{ vaults = ... }` in `init.lua` replaces the saved vaults; Set Up, Switch Vault,
 and Remove Vault then refuse to run. `setup{ editor = ... }` makes Set Editor refuse.
