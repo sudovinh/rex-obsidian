@@ -338,6 +338,11 @@ describe("config", function()
       assert.same({ ["~/v"] = "a/b" }, config.encode_state(s, "/h").last_folders)
     end)
 
+    it("add_vault keeps last_folders", function()
+      local s = config.decode_state({ version = 1, last_folders = { ["/v"] = "Ideas" } })
+      assert.same({ ["/v"] = "Ideas" }, config.add_vault(s, "w", "/w").last_folders)
+    end)
+
     it("drops malformed last_folders", function()
       assert.same({}, config.decode_state({ version = 1, last_folders = "x" }).last_folders)
       local s = config.decode_state({ version = 1, last_folders = { ["~/v"] = 3 } }, "/h")

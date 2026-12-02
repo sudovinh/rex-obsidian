@@ -506,6 +506,7 @@ function M.add_vault(state, name, path)
     default = state.default,
     editor = state.editor,
     vaults = {},
+    last_folders = copy(state.last_folders),
     extra = copy(state.extra),
   }
   local entry = {}
