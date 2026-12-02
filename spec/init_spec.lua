@@ -24,8 +24,15 @@ describe("init", function()
     require("rex-obsidian").setup(opts)
   end
 
+  -- A temp HOME with a QuickAdd vault, so every built-in shows on any machine.
   before_each(function()
-    f = helper.fake_rex({})
+    local home = helper.tmpdir()
+    helper.write(home .. "/qa/.obsidian/community-plugins.json", '["quickadd"]')
+    helper.write(
+      home .. "/.config/rex/rex-obsidian.json",
+      helper.json.encode({ version = 1, vaults = { { name = "qa", path = home .. "/qa" } } })
+    )
+    f = helper.fake_rex({ env = { HOME = home } })
     actions = {}
     rex.action = function(t)
       actions[#actions + 1] = t
@@ -134,6 +141,92 @@ describe("init", function()
       assert.equal("- 09:00 yo\n", helper.read(vault .. "/ideas/x.md"))
     end)
 
+    it("shows QuickAdd only when a vault has the plugin turned on", function()
+      setup({ vaults = { { name = "v", path = vault } } })
+      assert.is_nil(registered("obsidian_quickadd"))
+      helper.write(vault .. "/.obsidian/community-plugins.json", '["dataview", "quickadd"]')
+      actions = {}
+      setup({ vaults = { { name = "v", path = vault } } })
+      assert.is_table(registered("obsidian_quickadd"))
+    end)
+
+    it("keeps custom QuickAdd actions without the plugin", function()
+      setup({
+        vaults = { { name = "v", path = vault } },
+        actions = { { name = "task", title = "Capture Task", quickadd = "Capture Task" } },
+      })
+      assert.is_nil(registered("obsidian_quickadd"))
+      assert.is_table(registered("task"))
+    end)
+
+    local function save_state(list)
+      helper.write(
+        home .. "/.config/rex/rex-obsidian.json",
+        helper.json.encode({ version = 1, vaults = list, editor = { "vi" } })
+      )
+    end
+
+    local function plain_vault(name, plugins)
+      local path = home .. "/" .. name
+      helper.write(path .. "/.obsidian/community-plugins.json", helper.json.encode(plugins))
+      return path
+    end
+
+    it("reloads the config when Set Up adds the first QuickAdd vault", function()
+      setup({})
+      assert.is_nil(registered("obsidian_quickadd"))
+      local v = home .. "/qa"
+      assert(os.execute("cp -R spec/fixtures/vault '" .. v .. "'") == 0)
+      helper.write(
+        v .. "/.obsidian/plugins/periodic-notes/data.json",
+        helper.json.encode({ daily = { enabled = true, folder = "d", format = "YYYY-MM-DD" } })
+      )
+      f = helper.fake_rex({
+        env = { HOME = home },
+        uname = "Darwin",
+        answers = { v, "type", "nvim", "save" },
+      })
+      rex.action = function(t)
+        actions[#actions + 1] = t
+      end
+      assert.is_true(registered("obsidian_setup").run({}, {}))
+      assert.same({ { method = "server.config_reload", args = {} } }, f.server_calls)
+    end)
+
+    it("reloads the config when Remove Vault drops the last QuickAdd vault", function()
+      save_state({
+        { name = "qa", path = plain_vault("qa", { "quickadd" }) },
+        { name = "other", path = plain_vault("other", {}) },
+      })
+      setup({})
+      assert.is_table(registered("obsidian_quickadd"))
+      registered("obsidian_remove_vault").run({ origin = "cli" }, { vault = "qa" })
+      assert.equal(1, #f.server_calls)
+    end)
+
+    it("does not reload when QuickAdd stays the same", function()
+      save_state({
+        { name = "qa", path = plain_vault("qa", { "quickadd" }) },
+        { name = "other", path = plain_vault("other", {}) },
+      })
+      setup({})
+      registered("obsidian_remove_vault").run({ origin = "cli" }, { vault = "other" })
+      registered("obsidian_switch").run({ origin = "cli" }, { vault = "qa" })
+      assert.equal(0, #f.server_calls)
+    end)
+
+    it("logs when the reload fails", function()
+      save_state({ { name = "qa", path = plain_vault("qa", { "quickadd" }) } })
+      f = helper.fake_rex({ env = { HOME = home }, uname = "Darwin", call_error = "nope" })
+      rex.action = function(t)
+        actions[#actions + 1] = t
+      end
+      setup({})
+      registered("obsidian_remove_vault").run({ origin = "cli" }, { vault = "qa" })
+      assert.equal(1, #f.server_calls)
+      assert.truthy(f.logs[#f.logs].msg:find("rex config reload", 1, true))
+    end)
+
     it("custom QuickAdd actions take named values from the command line", function()
       assert(
         os.execute("rm -rf '" .. vault .. "' && cp -R spec/fixtures/vault '" .. vault .. "'") == 0
@@ -160,7 +253,11 @@ describe("init", function()
 
     -- Rex's KEY=VALUE parser rejects names a schema doesn't list, so these list none.
     it("QuickAdd actions declare no fixed argument names", function()
-      setup({ actions = { { name = "task", title = "Capture Task", quickadd = "Capture Task" } } })
+      helper.write(vault .. "/.obsidian/community-plugins.json", '["quickadd"]')
+      setup({
+        vaults = { { name = "v", path = vault } },
+        actions = { { name = "task", title = "Capture Task", quickadd = "Capture Task" } },
+      })
       assert.same({ type = "object" }, registered("obsidian_quickadd").args)
       assert.same({ type = "object" }, registered("task").args)
     end)
@@ -215,6 +312,7 @@ describe("init", function()
           editor = { "vi" },
         })
       )
+      helper.write(vault .. "/.obsidian/community-plugins.json", '["quickadd"]')
       setup({})
       local api = { origin = "api", block_id = "block:1" }
       for _, c in ipairs({

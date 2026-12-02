@@ -10,7 +10,7 @@ All actions are in the palette under the Obsidian category.
 | `obsidian_today` Today | | Opens today's daily note, creating it if missing. |
 | `obsidian_find` Find Note… | | Picks a note to open. Typed text opens the note with that name or path, else creates it. |
 | `obsidian_save_output` Save Pane Output… | `title`, `folder` | Saves a terminal pane's recent output as a note, without opening it. Asks which folder. |
-| `obsidian_quickadd` QuickAdd… | `choice`, `value_<name>` | Runs a QuickAdd choice in Obsidian. See [QuickAdd and Templater](quickadd-templater.md). |
+| `obsidian_quickadd` QuickAdd… | `choice`, `value_<name>` | Runs a QuickAdd choice in Obsidian. Listed only when a vault has QuickAdd. See [QuickAdd and Templater](quickadd-templater.md). |
 | `obsidian_switch` Switch Vault… | `vault` | Sets the default vault. |
 | `obsidian_remove_vault` Remove Vault… | `vault` | Forgets a saved vault; its files are left alone. |
 | `obsidian_editor` Set Editor… | `editor` | Sets the editor for all vaults; it can't be cleared. `editor='$EDITOR'` uses your shell's editor; empty is an error. |

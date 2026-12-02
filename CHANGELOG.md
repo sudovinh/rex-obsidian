@@ -6,6 +6,8 @@
   note. Enter keeps the default.
 - `folder=` and `note=` arguments pick the location from `rex do`.
 - `setup{ choose_location = false }` turns the questions off.
+- QuickAdd… is listed only when a configured vault has the QuickAdd plugin turned on.
+  Set Up and Remove Vault reload Rex's config when that changes.
 
 ## 0.1.5 - 2026-12-01
 

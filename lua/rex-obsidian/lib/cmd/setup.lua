@@ -278,6 +278,7 @@ function M.run(opts, ctx, sys)
     state.editor = editor
   end
   M.save(sys.env, state)
+  M.vaults_changed = true
   return true
 end
 
