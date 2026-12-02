@@ -25,6 +25,10 @@ describe("capture.run", function()
 
   local function opts(given)
     given = given or {}
+    -- Existing tests skip the note question; the "asking" tests turn it on.
+    if given.choose_location == nil then
+      given.choose_location = false
+    end
     given.vaults = { { name = "v", path = vault } }
     given.editor = { "vi" }
     return config.validate(given, function() end)
@@ -207,7 +211,7 @@ describe("capture.run", function()
 
     it("asks for a note before the text", function()
       local f = fake_host({ "daily", "hello" })
-      capture.run(opts(), {}, {})
+      capture.run(opts({ choose_location = true }), {}, {})
       assert.equal("Obsidian: Capture: Note", f.prompts[1].title)
       assert.equal("Obsidian: Capture", f.prompts[2].title)
       assert.equal("- 14:05 hello\n", helper.read(vault .. "/2026-11-27.md"))
@@ -215,33 +219,37 @@ describe("capture.run", function()
 
     it("captures to a picked note", function()
       fake_host({ "1", "hello" })
-      capture.run(opts(), {}, {})
+      capture.run(opts({ choose_location = true }), {}, {})
       assert.equal("old\n- 14:05 hello\n", helper.read(vault .. "/n1.md"))
     end)
 
     it("creates a typed new note with only the entry", function()
       fake_host({ { text = "ideas/new" }, "hello" })
-      capture.run(opts(), {}, {})
+      capture.run(opts({ choose_location = true }), {}, {})
       assert.equal("- 14:05 hello\n", helper.read(vault .. "/ideas/new.md"))
     end)
 
     it("never asks when the action pins a target", function()
       local f = fake_host({ "hello" })
-      capture.run(opts(), {}, {}, { target = "Log.md" })
+      capture.run(opts({ choose_location = true }), {}, {}, { target = "Log.md" })
       assert.equal(1, #f.prompts)
       assert.equal("- 14:05 hello\n", helper.read(vault .. "/Log.md"))
     end)
 
     it("note= skips the question", function()
       local f = fake_host({})
-      capture.run(opts(), {}, { note = "n1", text = "hi" })
+      capture.run(opts({ choose_location = true }), {}, { note = "n1", text = "hi" })
       assert.equal(0, #f.prompts)
       assert.equal("old\n- 14:05 hi\n", helper.read(vault .. "/n1.md"))
     end)
 
     it("uses capture.target from the command line", function()
       local f = fake_host({})
-      capture.run(opts({ capture = { target = "Log.md" } }), { origin = "cli" }, { text = "hi" })
+      capture.run(
+        opts({ choose_location = true, capture = { target = "Log.md" } }),
+        { origin = "cli" },
+        { text = "hi" }
+      )
       assert.equal(0, #f.prompts)
       assert.equal("- 14:05 hi\n", helper.read(vault .. "/Log.md"))
     end)
@@ -249,14 +257,14 @@ describe("capture.run", function()
     it("refuses an uncreatable daily note before asking for text", function()
       local f = fake_host({ "daily", "hello" })
       assert.has_error(function()
-        capture.run(opts({ daily = { quickadd = "Open Daily" } }), {}, {})
+        capture.run(opts({ choose_location = true, daily = { quickadd = "Open Daily" } }), {}, {})
       end)
       assert.equal(1, #f.prompts)
     end)
 
     it("captures a task to a picked note", function()
       local f = fake_host({ "1", "buy milk" })
-      capture.task(opts(), {}, {})
+      capture.task(opts({ choose_location = true }), {}, {})
       assert.equal("Obsidian: Capture Task: Note", f.prompts[1].title)
       assert.equal("old\n- [ ] buy milk\n", helper.read(vault .. "/n1.md"))
     end)
