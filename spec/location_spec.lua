@@ -44,7 +44,10 @@ describe("location", function()
       os.execute("mkdir -p '" .. vault .. "/" .. d .. "'")
     end
   end)
+  -- Some tests lower the caps; restore them even when a test fails.
+  local max_items, max_bytes = find.MAX_ITEMS, location.MAX_BYTES
   after_each(function()
+    find.MAX_ITEMS, location.MAX_BYTES = max_items, max_bytes
     helper.restore()
   end)
 
