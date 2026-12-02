@@ -202,7 +202,8 @@ local function confirm(path, s, choice_count, editor_detail)
   end
 end
 
--- Writes the state file; also used by Switch Vault.
+-- Writes the state file; also used by Switch Vault. M.saved tells init.lua to recheck
+-- whether QuickAdd should show.
 function M.save(env, state)
   local file = config.state_path(env)
   local ok, err = fs.mkdir_p(paths.dirname(file))
@@ -212,6 +213,7 @@ function M.save(env, state)
   if not ok then
     error("Could not save " .. file .. ": " .. tostring(err), 0)
   end
+  M.saved = true
 end
 
 -- Returns true once saved, nil if cancelled. sys is runtime.system(), read once per run.

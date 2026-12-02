@@ -1,4 +1,5 @@
 -- Hands QuickAdd choices to Obsidian through its obsidian://quickadd URI.
+local config = require("rex-obsidian.lib.config")
 local fs = require("rex-obsidian.lib.fs")
 local paths = require("rex-obsidian.lib.paths")
 local quickadd = require("rex-obsidian.lib.quickadd")
@@ -25,6 +26,51 @@ end
 
 local function set(v)
   return v ~= nil and v ~= ""
+end
+
+local function has_quickadd(path)
+  local list = fs.read_json(path .. "/.obsidian/community-plugins.json")
+  if type(list) == "table" then
+    for _, id in ipairs(list) do
+      if id == "quickadd" then
+        return true
+      end
+    end
+  end
+  return false
+end
+
+-- Whether any configured vault has the QuickAdd plugin turned on. When that can't be
+-- read, the action stays visible rather than disappearing for no clear reason.
+function M.available(opts)
+  local sys = runtime.system()
+  if not sys then
+    return true
+  end
+  local state, err = runtime.read_state(sys.env)
+  if err then
+    return true
+  end
+  for _, v in ipairs(config.effective(opts, state).vaults) do
+    if has_quickadd(paths.normalize(paths.expand(v.path, sys.env.HOME))) then
+      return true
+    end
+  end
+  return false
+end
+
+-- Whether the palette shows QuickAdd; set by setup(), nil until then.
+M.shown = nil
+
+-- Reloads Rex's config when a vault change flips whether QuickAdd should show.
+function M.refresh(opts)
+  if M.shown == nil or opts.quickadd == false or M.available(opts) == M.shown then
+    return
+  end
+  local ok, err = rex.call("server.config_reload", {})
+  if not ok then
+    rex.log("warn", "rex-obsidian: run rex config reload to update QuickAdd: " .. tostring(err))
+  end
 end
 
 local function vault_id(run)

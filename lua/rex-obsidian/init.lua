@@ -136,14 +136,20 @@ local function custom(cfg, a)
     end
 end
 
-local function register(name, title, args, run)
+local function register(name, title, args, run, cfg)
   rex.action({
     name = name,
     title = title,
     category = CATEGORY,
     args = args,
     run = function(ctx, given)
-      return run(ctx or {}, given or {})
+      local result = run(ctx or {}, given or {})
+      -- After the action is done, so a config reload can't cut it short.
+      if cfg and setup_cmd.saved then
+        setup_cmd.saved = false
+        quickadd_cmd.refresh(cfg)
+      end
+      return result
     end,
   })
 end
@@ -151,13 +157,17 @@ end
 -- Validates opts (problems are logged, never raised) and registers every action.
 function M.setup(opts)
   local cfg = config.validate(opts, log)
+  -- Rex can't hide an action later, so QuickAdd shows only if a vault has it now.
+  quickadd_cmd.shown = cfg.quickadd ~= false and quickadd_cmd.available(cfg)
+  setup_cmd.saved = false
   for _, b in ipairs(builtins(cfg)) do
-    if b[1] ~= "obsidian_quickadd" or cfg.quickadd ~= false then
-      register(b[1], b[2], b[3], b[4])
+    if b[1] ~= "obsidian_quickadd" or quickadd_cmd.shown then
+      register(b[1], b[2], b[3], b[4], cfg)
     end
   end
   for _, a in ipairs(cfg.actions) do
-    register(a.name, a.title, custom(cfg, a))
+    local args, run = custom(cfg, a)
+    register(a.name, a.title, args, run, cfg)
   end
 end
 

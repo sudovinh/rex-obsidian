@@ -134,6 +134,39 @@ describe("init", function()
       assert.equal("- 09:00 yo\n", helper.read(vault .. "/ideas/x.md"))
     end)
 
+    it("shows QuickAdd only when a vault has the plugin turned on", function()
+      setup({ vaults = { { name = "v", path = vault } } })
+      assert.is_nil(registered("obsidian_quickadd"))
+      helper.write(vault .. "/.obsidian/community-plugins.json", '["dataview", "quickadd"]')
+      actions = {}
+      setup({ vaults = { { name = "v", path = vault } } })
+      assert.is_table(registered("obsidian_quickadd"))
+    end)
+
+    it("keeps custom QuickAdd actions without the plugin", function()
+      setup({
+        vaults = { { name = "v", path = vault } },
+        actions = { { name = "task", title = "Capture Task", quickadd = "Capture Task" } },
+      })
+      assert.is_nil(registered("obsidian_quickadd"))
+      assert.is_table(registered("task"))
+    end)
+
+    it("reloads the config when a saved vault change shows QuickAdd", function()
+      setup({ editor = { "vi" } })
+      assert.is_nil(registered("obsidian_quickadd"))
+      helper.write(vault .. "/.obsidian/community-plugins.json", '["quickadd"]')
+      helper.write(
+        home .. "/.config/rex/rex-obsidian.json",
+        helper.json.encode({ version = 1, vaults = { { name = "v", path = vault } } })
+      )
+      registered("obsidian_capture").run({ origin = "cli" }, { text = "hi" })
+      assert.equal(0, #f.server_calls)
+      require("rex-obsidian.lib.cmd.setup").saved = true
+      registered("obsidian_capture").run({ origin = "cli" }, { text = "hi" })
+      assert.same({ { method = "server.config_reload", args = {} } }, f.server_calls)
+    end)
+
     it("custom QuickAdd actions take named values from the command line", function()
       assert(
         os.execute("rm -rf '" .. vault .. "' && cp -R spec/fixtures/vault '" .. vault .. "'") == 0
@@ -160,7 +193,11 @@ describe("init", function()
 
     -- Rex's KEY=VALUE parser rejects names a schema doesn't list, so these list none.
     it("QuickAdd actions declare no fixed argument names", function()
-      setup({ actions = { { name = "task", title = "Capture Task", quickadd = "Capture Task" } } })
+      helper.write(vault .. "/.obsidian/community-plugins.json", '["quickadd"]')
+      setup({
+        vaults = { { name = "v", path = vault } },
+        actions = { { name = "task", title = "Capture Task", quickadd = "Capture Task" } },
+      })
       assert.same({ type = "object" }, registered("obsidian_quickadd").args)
       assert.same({ type = "object" }, registered("task").args)
     end)
@@ -215,6 +252,7 @@ describe("init", function()
           editor = { "vi" },
         })
       )
+      helper.write(vault .. "/.obsidian/community-plugins.json", '["quickadd"]')
       setup({})
       local api = { origin = "api", block_id = "block:1" }
       for _, c in ipairs({

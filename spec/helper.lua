@@ -134,6 +134,7 @@ function helper.fake_rex(opts)
     prompts = {},
     calls = {},
     block_calls = {},
+    server_calls = {},
     logs = {},
     uname = opts.uname,
   }
@@ -275,6 +276,10 @@ function helper.fake_rex(opts)
     },
     log = function(level, msg)
       fake.logs[#fake.logs + 1] = { level = level, msg = msg }
+    end,
+    call = function(method, args)
+      fake.server_calls[#fake.server_calls + 1] = { method = method, args = args }
+      return {}
     end,
   }
   return fake
