@@ -185,11 +185,11 @@ describe("note commands", function()
 
     it("creates a titled note from a template at the app.json location and opens it", function()
       templates_vault()
-      local f = fake({ "My: Idea", "Meeting.md" })
+      local f = fake({ "Inbox", "My: Idea", "Meeting.md" })
       note.new(opts(), {}, {})
       assert.equal("# My Idea\n2026-11-27", helper.read(vault .. "/Inbox/My Idea.md"))
       assert.equal(vault .. "/Inbox/My Idea.md", opened(f))
-      local items = f.prompts[2].items
+      local items = f.prompts[3].items
       assert.same({ id = "none", title = "No template" }, items[1])
       assert.same({ id = "Fancy.md", title = "Fancy", detail = "Templater" }, items[2])
       assert.same({ id = "Meeting.md", title = "Meeting" }, items[3])
@@ -293,7 +293,7 @@ describe("note commands", function()
 
     it("creates a Templater note empty, opens it, then says why", function()
       templates_vault()
-      local f = fake({ "X", "Fancy.md" })
+      local f = fake({ "Inbox", "X", "Fancy.md" })
       assert.has_error(
         function()
           note.new(opts(), {}, {})
@@ -330,7 +330,7 @@ describe("note commands", function()
 
     it("raises when the custom template is missing", function()
       templates_vault()
-      fake({ "Y" })
+      fake({ "Inbox", "Y" })
       assert.has_error(function()
         note.new(opts(), {}, {}, { template = "Nope" })
       end, "Template Nope.md not found.")

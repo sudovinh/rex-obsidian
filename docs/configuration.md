@@ -50,8 +50,8 @@ require("rex-obsidian").setup{
 - `save_output.lines`: how many lines to save. `save_output.folder`: where to save them;
   default is the new-note location.
 - `choose_location`: `false` stops New Note, Save Pane Output, Capture, and Capture
-  Task from asking
-  where to save; they use their defaults. Default `true`.
+  Task from asking where to save; they use their defaults. Default `true`. `folder=` and
+  `note=` are ignored by custom actions that pin `new.folder` or `capture.target`.
 - `quickadd`: `false` removes the QuickAdd action. Without it, the action is always
   listed and fails in a vault without QuickAdd. Custom `quickadd` actions stay and fail
   with "QuickAdd is turned off in setup{}".

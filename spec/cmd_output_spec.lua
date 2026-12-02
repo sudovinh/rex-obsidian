@@ -143,7 +143,7 @@ describe("output.run", function()
     local first = numbered(1, 150) .. "\n"
     local rest = numbered(151, 300) .. "\n"
     local reads = {}
-    fake({ "Long" }, {
+    fake({ "Logs", "Long" }, {
       block = {
         format = { content = first, id = 4, total = #first + #rest, eof = false },
         blob_read = function(args)

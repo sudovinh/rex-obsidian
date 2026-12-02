@@ -58,11 +58,11 @@ rex.bind("cmd+shift+f", "obsidian_find")
 | Action | What it does |
 | --- | --- |
 | Capture… | Adds a line to today's daily note, or a note you pick. |
-| Capture Task… | Adds a `- [ ] task` to today's daily note. |
-| New Note… | Creates a note, optionally from a template, and opens it. |
+| Capture Task… | Adds a `- [ ] task` to today's daily note, or a note you pick. |
+| New Note… | Creates a note in a folder you pick, optionally from a template, and opens it. |
 | Today | Opens today's daily note, creating it if needed. |
 | Find Note… | Opens any note; typing a new name creates it. |
-| Save Pane Output… | Saves a terminal pane's recent output as a note. |
+| Save Pane Output… | Saves a terminal pane's recent output as a note in a folder you pick. |
 | QuickAdd… | Runs a QuickAdd choice in Obsidian (needs Obsidian). |
 
 Switch Vault…, Remove Vault…, and Set Editor… manage vaults and the editor. Most actions

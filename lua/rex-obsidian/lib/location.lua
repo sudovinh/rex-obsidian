@@ -71,7 +71,7 @@ function M.folder(run, ctx, args, default, title)
     return default
   end
   local folders = list_folders(run)
-  if #folders == 0 then
+  if #folders == 0 and default == "" then
     return default
   end
   local first = default == "" and "/" or default

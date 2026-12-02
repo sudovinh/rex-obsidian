@@ -70,6 +70,13 @@ describe("location", function()
       assert.equal(0, #f.prompts)
     end)
 
+    it("asks when the default is not the root, even with no folders", function()
+      os.execute("rm -r '" .. vault .. "/a' '" .. vault .. "/b [x]'")
+      local f = fake({ "/" })
+      assert.equal("", location.folder(make_run(), {}, {}, "Inbox"))
+      assert.same({ "Inbox", "/" }, ids(f.prompts[1].items))
+    end)
+
     it("uses folder= without asking", function()
       local f = fake({})
       assert.equal("a", location.folder(make_run(), {}, { folder = "a" }, ""))
