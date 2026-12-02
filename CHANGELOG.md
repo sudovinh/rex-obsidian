@@ -7,6 +7,8 @@
 - `folder=` and `note=` arguments pick the location from `rex do`.
 - `setup{ choose_location = false }` turns the questions off.
 - New Note lists the last folder picked in this vault first; the default stays listed.
+- The note list stays within its size cap and says when it's cut short.
+- An empty `note=` is refused.
 - QuickAdd… is listed only when a configured vault has the QuickAdd plugin turned on.
   Set Up and Remove Vault reload Rex's config when that changes.
 

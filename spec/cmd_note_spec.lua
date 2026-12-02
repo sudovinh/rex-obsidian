@@ -46,6 +46,7 @@ describe("note commands", function()
       uname = extra.uname or "Linux",
       answers = answers,
       exec = extra.exec,
+      session = extra.session,
     })
   end
 
@@ -246,6 +247,31 @@ describe("note commands", function()
         assert.equal("Meetings", f.prompts[1].items[1].id)
         assert.equal("last used", f.prompts[1].items[1].detail)
         assert.same({ ["~/vault"] = "Ideas" }, read_state().last_folders)
+      end)
+
+      it("remembers the folder even when the editor fails to open", function()
+        fake({ "Meetings", "Standup" }, {
+          session = {
+            new_layer = function()
+              return nil, "boom"
+            end,
+          },
+        })
+        assert.has_error(function()
+          note.new(opts(), {}, {})
+        end, "Could not open Standup.md: boom")
+        assert.is_true(exists(vault .. "/Meetings/Standup.md"))
+        assert.same({ ["~/vault"] = "Meetings" }, read_state().last_folders)
+      end)
+
+      it("still opens the note when remembering the folder fails", function()
+        -- A file where the config folder should be makes the state save fail.
+        os.execute("mkdir -p '" .. home .. "' && rm -rf '" .. home .. "/.config'")
+        helper.write(home .. "/.config", "not a folder")
+        local f = fake({ "Meetings", "Standup" })
+        note.new(opts(), {}, {})
+        assert.equal(vault .. "/Meetings/Standup.md", opened(f))
+        assert.equal("warn", f.logs[#f.logs].level)
       end)
 
       it("does not remember folder= or rex do", function()

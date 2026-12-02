@@ -279,15 +279,19 @@ local function ask_template(run, ctx, args, spec)
 end
 
 -- Saves the folder picked in New Note's list as this vault's last one. Reads the state
--- again so changes made since this run started aren't lost.
+-- again so changes made since this run started aren't lost. A failure is only logged:
+-- the note exists and still opens.
 local function remember(run, folder)
   local state, err = runtime.read_state(run.env)
-  if err then
-    error(err, 0)
+  if not err then
+    state.last_folders = state.last_folders or {}
+    state.last_folders[run.vault.path] = folder
+    local _
+    _, err = setup.write(run.env, state)
   end
-  state.last_folders = state.last_folders or {}
-  state.last_folders[run.vault.path] = folder
-  setup.save(run.env, state)
+  if err then
+    rex.log("warn", "rex-obsidian: could not remember the folder: " .. err)
+  end
 end
 
 -- spec = { folder, template } for custom actions; vault_name picks their vault.
@@ -315,10 +319,11 @@ function M.new(opts, ctx, args, spec, vault_name)
     return
   end
   local rel, notice = M.create_titled(run, title, template ~= "" and template or nil, folder)
-  ui.open(run, rel, ctx)
+  -- Saved before opening, so a failed editor doesn't lose the pick.
   if asked then
     remember(run, folder)
   end
+  ui.open(run, rel, ctx)
   if notice then
     error(notice, 0)
   end

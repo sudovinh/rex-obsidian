@@ -26,8 +26,8 @@ rex do obsidian_new title="Project kickoff" template=Meeting
 ```
 
 From `rex do`, a missing argument is an error, not a prompt, except `folder=` and
-`note=`, which fall back to the default. Find and Set Up need a Rex app. New Note uses
-no template unless `template=` is given.
+`note=`, which fall back to the default when left out (an empty `note=` is refused).
+Find and Set Up need a Rex app. New Note uses no template unless `template=` is given.
 
 `rex do` turns values like `1.10` or `true` into numbers or booleans, so `1.10` arrives
 as `1.1`. For exact text, pass JSON:

@@ -202,15 +202,24 @@ local function confirm(path, s, choice_count, editor_detail)
   end
 end
 
--- Writes the state file; also used by Switch Vault.
-function M.save(env, state)
+-- Writes the state file. Returns true, or nil and an error.
+function M.write(env, state)
   local file = config.state_path(env)
   local ok, err = fs.mkdir_p(paths.dirname(file))
   if ok then
     ok, err = fs.replace(file, rex.json.encode(config.encode_state(state, env.HOME)))
   end
   if not ok then
-    error("Could not save " .. file .. ": " .. tostring(err), 0)
+    return nil, "Could not save " .. file .. ": " .. tostring(err)
+  end
+  return true
+end
+
+-- Like write, but raises; also used by Switch Vault.
+function M.save(env, state)
+  local ok, err = M.write(env, state)
+  if not ok then
+    error(err, 0)
   end
 end
 

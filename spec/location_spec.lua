@@ -44,7 +44,10 @@ describe("location", function()
       os.execute("mkdir -p '" .. vault .. "/" .. d .. "'")
     end
   end)
+  -- Some tests lower the caps; restore them even when a test fails.
+  local max_items, max_bytes = find.MAX_ITEMS, location.MAX_BYTES
   after_each(function()
+    find.MAX_ITEMS, location.MAX_BYTES = max_items, max_bytes
     helper.restore()
   end)
 
@@ -81,6 +84,14 @@ describe("location", function()
       assert.same({ "/", "a", "b [x]" }, ids(items))
       assert.equal("last used", items[1].detail)
       assert.equal("default", items[2].detail)
+    end)
+
+    it("ignores a last folder that is now hidden", function()
+      local f = fake({ "a" })
+      location.folder(make_run(), {}, {}, "a", nil, "Templates")
+      assert.equal("a", f.prompts[1].items[1].id)
+      location.folder(make_run(), {}, {}, "a", nil, ".hidden")
+      assert.equal("a", f.prompts[2].items[1].id)
     end)
 
     it("ignores a last folder that is gone", function()
@@ -225,6 +236,23 @@ describe("location", function()
       assert.equal("n2", items[2].title)
       assert.equal("n1", items[3].title)
       assert.equal(3, #items)
+    end)
+
+    it("keeps the note list within the cap, lead items included", function()
+      local max = find.MAX_ITEMS
+      find.MAX_ITEMS = 2
+      local f = fake({ "daily" })
+      location.note(make_run(), {}, {}, "daily")
+      find.MAX_ITEMS = max
+      assert.same({ "daily", "1" }, ids(f.prompts[1].items))
+      assert.equal("Showing 2 of 3; type a name for any", f.prompts[1].placeholder)
+    end)
+
+    it("refuses an empty note=", function()
+      fake({})
+      assert.has_error(function()
+        location.note(make_run(), {}, { note = " " }, "daily")
+      end, location.INSIDE)
     end)
 
     it("returns the picked note path", function()
