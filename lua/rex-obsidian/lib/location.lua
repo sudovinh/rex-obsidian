@@ -58,6 +58,25 @@ local function list_folders(run)
   return findlist.parse_folders(res.stdout, run.vault.path)
 end
 
+-- Whether a folder is one the list hides: under a dot folder or a pruned path.
+local function hidden(rel, prune)
+  for part in rel:gmatch("[^/]+") do
+    if part:sub(1, 1) == "." then
+      return true
+    end
+  end
+  for _, p in ipairs(prune) do
+    if type(p) == "table" then
+      if rel:sub(1, #p.prefix) == p.prefix then
+        return true
+      end
+    elseif rel == p or rel:sub(1, #p + 1) == p .. "/" then
+      return true
+    end
+  end
+  return false
+end
+
 local function as_id(rel)
   return rel == "" and "/" or rel
 end
@@ -95,7 +114,12 @@ function M.folder(run, ctx, args, default, title, last)
       details[id] = detail or false
     end
   end
-  if last and last ~= default and fs.is_dir(paths.join(run.vault.path, last)) then
+  if
+    last
+    and last ~= default
+    and fs.is_dir(paths.join(run.vault.path, last))
+    and not hidden(last, (findlist.prune_list(run.settings)))
+  then
     lead(as_id(last), "last used")
   end
   lead(as_id(default), "default")
@@ -172,7 +196,14 @@ function M.note(run, ctx, args, default, title)
   default = default or "daily"
   local given = args and args.note
   if given ~= nil then
-    return given == "daily" and "daily" or typed_note(run, tostring(given))
+    if given == "daily" then
+      return "daily"
+    end
+    local target = typed_note(run, tostring(given))
+    if not target then
+      error(M.INSIDE, 0)
+    end
+    return target
   end
   if skip(run, ctx) then
     return default
@@ -192,7 +223,6 @@ function M.note(run, ctx, args, default, title)
   if #rest == 0 and default == "daily" then
     return default
   end
-  local items, _, _, rels = findlist.items(rest, find().MAX_ITEMS, M.MAX_BYTES, rex.json.encode)
   local lead = {}
   local pick_rels = {}
   if default == "daily" then
@@ -206,13 +236,25 @@ function M.note(run, ctx, args, default, title)
     pick_rels.default = default_rel
     lead[2] = { id = "daily", title = "Today's daily note", icon = "calendar" }
   end
+  -- The lead items count toward the same caps as the notes after them.
+  local lead_bytes = 0
+  for _, item in ipairs(lead) do
+    lead_bytes = lead_bytes + #rex.json.encode(item) + 1
+  end
+  local items, shown, total, rels =
+    findlist.items(rest, find().MAX_ITEMS - #lead, M.MAX_BYTES - lead_bytes, rex.json.encode)
   for _, item in ipairs(items) do
     lead[#lead + 1] = item
     pick_rels[item.id] = rels[tonumber(item.id)]
   end
+  local placeholder = "Filter notes, or type a new one"
+  if shown < total then
+    local fixed = #lead - shown
+    placeholder = "Showing " .. #lead .. " of " .. (fixed + total) .. "; type a name for any"
+  end
   local answer = ui.pick({
     title = title or "Obsidian: Note",
-    placeholder = "Filter notes, or type a new one",
+    placeholder = placeholder,
     items = lead,
     allow_other = true,
   })

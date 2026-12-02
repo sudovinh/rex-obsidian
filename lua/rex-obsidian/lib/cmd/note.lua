@@ -315,10 +315,11 @@ function M.new(opts, ctx, args, spec, vault_name)
     return
   end
   local rel, notice = M.create_titled(run, title, template ~= "" and template or nil, folder)
-  ui.open(run, rel, ctx)
+  -- Saved before opening, so a failed editor doesn't lose the pick.
   if asked then
     remember(run, folder)
   end
+  ui.open(run, rel, ctx)
   if notice then
     error(notice, 0)
   end
