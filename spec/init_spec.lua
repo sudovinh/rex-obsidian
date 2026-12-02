@@ -130,6 +130,8 @@ describe("init", function()
       assert.equal("- 09:00 hi\n", helper.read(vault .. "/2026-11-27.md"))
       registered("work_log").run({ origin = "cli" }, { text = "hi" })
       assert.equal("- 09:00 hi\n", helper.read(vault .. "/W.md"))
+      registered("obsidian_capture").run({ origin = "cli" }, { text = "yo", note = "ideas/x" })
+      assert.equal("- 09:00 yo\n", helper.read(vault .. "/ideas/x.md"))
     end)
 
     it("custom QuickAdd actions take named values from the command line", function()

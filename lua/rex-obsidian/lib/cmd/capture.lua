@@ -1,5 +1,6 @@
 -- Capture: append a formatted entry to the daily note or another note.
 local fs = require("rex-obsidian.lib.fs")
+local location = require("rex-obsidian.lib.location")
 local note = require("rex-obsidian.lib.cmd.note")
 local notes = require("rex-obsidian.lib.notes")
 local paths = require("rex-obsidian.lib.paths")
@@ -101,7 +102,15 @@ function M.run(opts, ctx, args, spec, vault_name, title)
     return
   end
   local cfg = merged(opts.capture, spec)
-  -- Checked first so typed text isn't lost to a refusal.
+  -- An action's own target pins the place; otherwise ask.
+  if not (spec and spec.target) then
+    cfg.target =
+      location.note(run, ctx, args, cfg.target, (title or "Obsidian: Capture") .. ": Note")
+    if cfg.target == nil then
+      return
+    end
+  end
+  -- Checked before the text so typed text isn't lost to a refusal.
   check_target(run, cfg.target)
   local text = ask_text(ctx, args, title or "Obsidian: Capture")
   if text == nil then
@@ -113,7 +122,15 @@ function M.run(opts, ctx, args, spec, vault_name, title)
   end
   local entry = entry_for(text, cfg.format, run.now)
   local rel, notice = target_path(run, cfg.target)
-  local ok, err = write(paths.join(run.vault.path, rel), entry, cfg)
+  local abs = paths.join(run.vault.path, rel)
+  -- A typed new note holds only the entry, even when the format wants a rewrite.
+  if cfg.target ~= "daily" and not fs.exists(abs) then
+    local made, merr = fs.create(abs, "")
+    if not made then
+      error("Could not create " .. rel .. ": " .. tostring(merr), 0)
+    end
+  end
+  local ok, err = write(abs, entry, cfg)
   if not ok then
     error("Could not write " .. rel .. ": " .. tostring(err), 0)
   end

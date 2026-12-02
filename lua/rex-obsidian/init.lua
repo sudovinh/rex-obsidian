@@ -15,7 +15,7 @@ local M = {}
 M.version = "0.1.5"
 
 local CATEGORY = "Obsidian"
-local TEXT = { text = "string?" }
+local TEXT = { text = "string?", note = "string?" }
 local NEW = { title = "string?", template = "string?", folder = "string?" }
 -- No listed properties: Rex's KEY=VALUE parser then passes choice and any
 -- value_<name> through, typed by how each value is written.
