@@ -130,6 +130,8 @@ describe("init", function()
       assert.equal("- 09:00 hi\n", helper.read(vault .. "/2026-11-27.md"))
       registered("work_log").run({ origin = "cli" }, { text = "hi" })
       assert.equal("- 09:00 hi\n", helper.read(vault .. "/W.md"))
+      registered("obsidian_capture").run({ origin = "cli" }, { text = "yo", note = "ideas/x" })
+      assert.equal("- 09:00 yo\n", helper.read(vault .. "/ideas/x.md"))
     end)
 
     it("custom QuickAdd actions take named values from the command line", function()
@@ -161,6 +163,18 @@ describe("init", function()
       setup({ actions = { { name = "task", title = "Capture Task", quickadd = "Capture Task" } } })
       assert.same({ type = "object" }, registered("obsidian_quickadd").args)
       assert.same({ type = "object" }, registered("task").args)
+    end)
+
+    it("New Note and Save Pane Output declare a folder argument", function()
+      setup({})
+      assert.same(
+        { title = "string?", template = "string?", folder = "string?" },
+        registered("obsidian_new").args
+      )
+      assert.same(
+        { title = "string?", folder = "string?" },
+        registered("obsidian_save_output").args
+      )
     end)
 
     it("QuickAdd takes a choice typed as a number", function()

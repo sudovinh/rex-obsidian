@@ -56,6 +56,31 @@ function M.argv(vault, prune, os_name)
   return argv
 end
 
+-- Lists every folder under the vault, pruning the same ones as argv.
+function M.folders_argv(vault, prune)
+  vault = strip_slashes(vault)
+  local argv = { "find", "-H", vault, "-mindepth", "1" }
+  append(argv, unpack(prune_group(vault, prune)))
+  append(argv, "-prune", "-o", "-type", "d", "-print")
+  return argv
+end
+
+-- Vault-relative folder paths, sorted.
+function M.parse_folders(stdout, vault)
+  local prefix = strip_slashes(vault) .. "/"
+  local out = {}
+  for line in (stdout or ""):gmatch("[^\r\n]+") do
+    if line:sub(1, #prefix) == prefix then
+      line = line:sub(#prefix + 1)
+    end
+    if line ~= "" then
+      out[#out + 1] = line
+    end
+  end
+  table.sort(out)
+  return out
+end
+
 -- Lines are "<mtime>\t<path>". GNU paths are vault-relative, BSD paths are absolute.
 function M.parse(stdout, vault)
   local prefix = strip_slashes(vault) .. "/"

@@ -143,7 +143,7 @@ describe("output.run", function()
     local first = numbered(1, 150) .. "\n"
     local rest = numbered(151, 300) .. "\n"
     local reads = {}
-    fake({ "Long" }, {
+    fake({ "Logs", "Long" }, {
       block = {
         format = { content = first, id = 4, total = #first + #rest, eof = false },
         blob_read = function(args)
@@ -189,6 +189,44 @@ describe("output.run", function()
     assert.has_error(function()
       output.run(opts(), { block_id = "block:7", origin = "cli" }, {})
     end, "Pass title=... to save pane output from the command line.")
+  end)
+
+  describe("folder", function()
+    before_each(function()
+      os.execute("mkdir -p '" .. vault .. "/Logs' '" .. vault .. "/Other'")
+    end)
+
+    it("asks for a folder, defaulting to save_output.folder", function()
+      local f = fake({ "Other", "Log" })
+      output.run(opts({ save_output = { folder = "Logs" } }), { block_id = "block:7" }, {})
+      assert.equal("Obsidian: Save Pane Output: Folder", f.prompts[1].title)
+      assert.equal("Logs", f.prompts[1].items[1].id)
+      assert.equal("default", f.prompts[1].items[1].detail)
+      assert.is_true(exists(vault .. "/Other/Log.md"))
+    end)
+
+    it("defaults to the new-note folder without save_output.folder", function()
+      helper.write(
+        vault .. "/.obsidian/app.json",
+        helper.json.encode({ newFileLocation = "folder", newFileFolderPath = "Other" })
+      )
+      local f = fake({ "Other", "Log" })
+      output.run(opts(), { block_id = "block:7" }, {})
+      assert.equal("Other", f.prompts[1].items[1].id)
+    end)
+
+    it("folder= skips the question", function()
+      local f = fake({ "Log" })
+      output.run(opts(), { block_id = "block:7" }, { folder = "Logs" })
+      assert.equal(1, #f.prompts)
+      assert.is_true(exists(vault .. "/Logs/Log.md"))
+    end)
+
+    it("saves nothing when the folder question is cancelled", function()
+      local f = fake({ { nil, "cancelled" } })
+      output.run(opts(), { block_id = "block:7" }, {})
+      assert.equal(1, #f.prompts)
+    end)
   end)
 
   it("fails and writes nothing when the pane is blank", function()

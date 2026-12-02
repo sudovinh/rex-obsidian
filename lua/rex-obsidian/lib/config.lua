@@ -134,6 +134,7 @@ local SCHEMA = {
     folder = { is_string, "must be a string" },
   },
   quickadd = { is_bool, "must be a boolean", true },
+  choose_location = { is_bool, "must be a boolean", true },
 }
 
 local function copy(v)

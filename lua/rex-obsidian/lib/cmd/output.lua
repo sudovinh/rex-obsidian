@@ -1,5 +1,6 @@
 -- Save Pane Output: the last lines of a terminal pane, saved as a new note.
 local dates = require("rex-obsidian.lib.dates")
+local location = require("rex-obsidian.lib.location")
 local note = require("rex-obsidian.lib.cmd.note")
 local notes = require("rex-obsidian.lib.notes")
 local runtime = require("rex-obsidian.lib.runtime")
@@ -147,6 +148,16 @@ function M.run(opts, ctx, args)
     error("The pane has no output to save.", 0)
   end
   local dir = pane_dir(id)
+  local folder = location.folder(
+    run,
+    ctx,
+    args,
+    run.opts.save_output.folder or run.settings.new_file.folder,
+    TITLE .. ": Folder"
+  )
+  if folder == nil then
+    return
+  end
   local title = ask_title(run, ctx, args)
   if title == nil then
     return
@@ -155,7 +166,7 @@ function M.run(opts, ctx, args)
   if dir then
     body = "Directory: " .. dir .. "\n\n" .. body
   end
-  note.create_titled(run, title, nil, run.opts.save_output.folder, body)
+  note.create_titled(run, title, nil, folder, body)
 end
 
 return M

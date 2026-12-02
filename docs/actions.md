@@ -4,12 +4,12 @@ All actions are in the palette under the Obsidian category.
 
 | Action | Arguments | What it does |
 | --- | --- | --- |
-| `obsidian_capture` Capture… | `text` | Appends a line to today's daily note, or to the note set in `capture.target`. |
-| `obsidian_task` Capture Task… | `text` | Same, formatted `- [ ] text`. |
-| `obsidian_new` New Note… | `title`, `template` | Creates a note, optionally from a template, and opens it. |
+| `obsidian_capture` Capture… | `text`, `note` | Appends a line to today's daily note, or to the note set in `capture.target`. Asks which note. |
+| `obsidian_task` Capture Task… | `text`, `note` | Same, formatted `- [ ] text`. |
+| `obsidian_new` New Note… | `title`, `template`, `folder` | Creates a note, optionally from a template, and opens it. Asks which folder. |
 | `obsidian_today` Today | | Opens today's daily note, creating it if missing. |
 | `obsidian_find` Find Note… | | Picks a note to open. Typed text opens the note with that name or path, else creates it. |
-| `obsidian_save_output` Save Pane Output… | `title` | Saves a terminal pane's recent output as a note, without opening it. |
+| `obsidian_save_output` Save Pane Output… | `title`, `folder` | Saves a terminal pane's recent output as a note, without opening it. Asks which folder. |
 | `obsidian_quickadd` QuickAdd… | `choice`, `value_<name>` | Runs a QuickAdd choice in Obsidian. See [QuickAdd and Templater](quickadd-templater.md). |
 | `obsidian_switch` Switch Vault… | `vault` | Sets the default vault. |
 | `obsidian_remove_vault` Remove Vault… | `vault` | Forgets a saved vault; its files are left alone. |
@@ -25,8 +25,9 @@ rex do obsidian_capture text="call Sam"
 rex do obsidian_new title="Project kickoff" template=Meeting
 ```
 
-From `rex do`, a missing argument is an error, not a prompt. Find and Set Up need a Rex
-app. New Note uses no template unless `template=` is given.
+From `rex do`, a missing argument is an error, not a prompt, except `folder=` and
+`note=`, which fall back to the default. Find and Set Up need a Rex app. New Note uses
+no template unless `template=` is given.
 
 `rex do` turns values like `1.10` or `true` into numbers or booleans, so `1.10` arrives
 as `1.1`. For exact text, pass JSON:
@@ -37,6 +38,16 @@ rex do obsidian_capture --args '{"text":"1.10"}'
 
 ## Details
 
+- Where to save: New Note and Save Pane Output ask for a folder; Capture and Capture
+  Task ask for a note. The default is first, marked default; Enter keeps the old
+  behavior. The lists come from the open vault and hide dot folders, the templates
+  folder, and Obsidian's Excluded files. The root shows as `/`. Typing filters; a path
+  that doesn't exist is created (the folder, or an empty note). `/x` means `x` in the
+  vault; paths outside the vault are refused. If the list can't be read, the default is
+  used. With only one choice there is no question. Large vaults show the folders
+  that fit, alphabetically, or the newest notes that fit; typing reaches the
+  rest. Custom actions with `new.folder` or `capture.target` never ask where
+  to save. Turn the questions off with `choose_location = false`.
 - New notes go to the folder set in Obsidian's "Default location for new notes" when it
   is "In the folder specified below", otherwise the vault root. Titles are cleaned of
   characters Obsidian rejects. A taken name gets ` 1`, ` 2`, ... appended.
