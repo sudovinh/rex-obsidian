@@ -32,10 +32,7 @@ local function clean(run, text)
   return paths.normalize(text)
 end
 
-local function skip(run, ctx, args, key)
-  if args and args[key] ~= nil then
-    return true
-  end
+local function skip(run, ctx)
   return ui.headless(ctx) or run.opts.choose_location == false
 end
 
@@ -65,12 +62,12 @@ end
 
 -- default is a vault-relative folder ("" is the root). Nil means cancelled.
 function M.folder(run, ctx, args, default, title)
-  default = default or ""
+  default = trim(default or ""):gsub("^/+", ""):gsub("/+$", "")
   local given = args and args.folder
   if given ~= nil then
     return clean(run, tostring(given))
   end
-  if skip(run, ctx, args, "folder") then
+  if skip(run, ctx) then
     return default
   end
   local folders = list_folders(run)
@@ -79,17 +76,29 @@ function M.folder(run, ctx, args, default, title)
   end
   local first = default == "" and "/" or default
   local items = { folder_item(first, default) }
+  local bytes = #rex.json.encode(items[1]) + 1
   if first ~= "/" then
-    items[#items + 1] = folder_item("/", default)
+    items[2] = folder_item("/", default)
+    bytes = bytes + #rex.json.encode(items[2]) + 1
   end
+  local total = #items
   for _, rel in ipairs(folders) do
     if rel ~= first then
-      items[#items + 1] = folder_item(rel, default)
+      total = total + 1
+      local item = folder_item(rel, default)
+      bytes = bytes + #rex.json.encode(item) + 1
+      if #items < find().MAX_ITEMS and bytes <= MAX_BYTES and #items == total - 1 then
+        items[#items + 1] = item
+      end
     end
+  end
+  local placeholder = "Filter folders, or type a new one"
+  if #items < total then
+    placeholder = "Showing " .. #items .. " of " .. total .. "; type a path for any"
   end
   local answer = ui.pick({
     title = title or "Obsidian: Folder",
-    placeholder = "Filter folders, or type a new one",
+    placeholder = placeholder,
     items = items,
     allow_other = true,
   })
@@ -138,7 +147,7 @@ function M.note(run, ctx, args, default, title)
   if given ~= nil then
     return given == "daily" and "daily" or typed_note(run, tostring(given))
   end
-  if skip(run, ctx, args, "note") then
+  if skip(run, ctx) then
     return default
   end
   local entries = find().list_notes(run)
@@ -148,6 +157,9 @@ function M.note(run, ctx, args, default, title)
     if e.rel ~= default_rel then
       rest[#rest + 1] = e
     end
+  end
+  if #rest == 0 and (default == "daily" or #entries > 0) then
+    return default
   end
   local items, _, _, rels = findlist.items(rest, find().MAX_ITEMS, MAX_BYTES, rex.json.encode)
   local lead = {}

@@ -3,6 +3,7 @@ local helper = require("spec.helper")
 local config = require("rex-obsidian.lib.config")
 local location = require("rex-obsidian.lib.location")
 local settings = require("rex-obsidian.lib.settings")
+local find = require("rex-obsidian.lib.cmd.find")
 
 local p = io.popen("uname -s")
 local HOST_OS = p:read("*l")
@@ -107,6 +108,22 @@ describe("location", function()
       assert.is_nil(location.folder(make_run(), {}, {}, ""))
     end)
 
+    it("caps the folder list and says so", function()
+      local max = find.MAX_ITEMS
+      find.MAX_ITEMS = 2
+      local f = fake({ { text = "zzz" } })
+      assert.equal("zzz", location.folder(make_run(), {}, {}, ""))
+      find.MAX_ITEMS = max
+      assert.same({ "/", "a" }, ids(f.prompts[1].items))
+      assert.equal("Showing 2 of 3; type a path for any", f.prompts[1].placeholder)
+    end)
+
+    it("does not list a slashed default twice", function()
+      local f = fake({ "a" })
+      location.folder(make_run(), {}, {}, "/a/")
+      assert.same({ "a", "/", "b [x]" }, ids(f.prompts[1].items))
+    end)
+
     it("uses the given title", function()
       local f = fake({ "a" })
       location.folder(make_run(), {}, {}, "", "Obsidian: Save: Folder")
@@ -156,6 +173,15 @@ describe("location", function()
       assert.equal("default", items[1].detail)
       assert.equal("daily", items[2].id)
       assert.equal(3, #items)
+    end)
+
+    it("skips the question when only one item would be offered", function()
+      os.execute("rm -r '" .. vault .. "/n1.md' '" .. vault .. "/sub'")
+      local f = fake({})
+      assert.equal("daily", location.note(make_run(), {}, {}, "daily"))
+      helper.write(vault .. "/only.md", "")
+      assert.equal("only.md", location.note(make_run(), {}, {}, "only.md"))
+      assert.equal(0, #f.prompts)
     end)
 
     it("uses note= and the default without asking", function()
