@@ -16,7 +16,7 @@ M.version = "0.1.5"
 
 local CATEGORY = "Obsidian"
 local TEXT = { text = "string?" }
-local NEW = { title = "string?", template = "string?" }
+local NEW = { title = "string?", template = "string?", folder = "string?" }
 -- No listed properties: Rex's KEY=VALUE parser then passes choice and any
 -- value_<name> through, typed by how each value is written.
 local QUICKADD = { type = "object" }
@@ -70,7 +70,7 @@ local function builtins(cfg)
     {
       "obsidian_save_output",
       "Obsidian: Save Pane Output…",
-      { title = "string?" },
+      { title = "string?", folder = "string?" },
       function(ctx, args)
         return output.run(cfg, ctx, args)
       end,

@@ -163,6 +163,18 @@ describe("init", function()
       assert.same({ type = "object" }, registered("task").args)
     end)
 
+    it("New Note and Save Pane Output declare a folder argument", function()
+      setup({})
+      assert.same(
+        { title = "string?", template = "string?", folder = "string?" },
+        registered("obsidian_new").args
+      )
+      assert.same(
+        { title = "string?", folder = "string?" },
+        registered("obsidian_save_output").args
+      )
+    end)
+
     it("QuickAdd takes a choice typed as a number", function()
       assert(
         os.execute("rm -rf '" .. vault .. "' && cp -R spec/fixtures/vault '" .. vault .. "'") == 0

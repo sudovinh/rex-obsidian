@@ -1,6 +1,7 @@
 -- Today's daily note and new titled notes.
 local dates = require("rex-obsidian.lib.dates")
 local fs = require("rex-obsidian.lib.fs")
+local location = require("rex-obsidian.lib.location")
 local paths = require("rex-obsidian.lib.paths")
 local runtime = require("rex-obsidian.lib.runtime")
 local templates = require("rex-obsidian.lib.templates")
@@ -283,6 +284,13 @@ function M.new(opts, ctx, args, spec, vault_name)
   if not run then
     return
   end
+  local folder = spec.folder
+  if folder == nil then
+    folder = location.folder(run, ctx, args, run.settings.new_file.folder, TITLE .. ": Folder")
+    if folder == nil then
+      return
+    end
+  end
   local title = ask_title(ctx, args)
   if title == nil then
     return
@@ -291,7 +299,7 @@ function M.new(opts, ctx, args, spec, vault_name)
   if template == nil then
     return
   end
-  local rel, notice = M.create_titled(run, title, template ~= "" and template or nil, spec.folder)
+  local rel, notice = M.create_titled(run, title, template ~= "" and template or nil, folder)
   ui.open(run, rel, ctx)
   if notice then
     error(notice, 0)
