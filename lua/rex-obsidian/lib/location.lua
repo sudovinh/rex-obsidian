@@ -8,7 +8,7 @@ local M = {}
 
 M.INSIDE = "Type a path inside the vault, such as notes/ideas."
 
-local MAX_BYTES = 60 * 1024
+M.MAX_BYTES = 60 * 1024
 
 -- find.lua is loaded on use: the commands that call this module are loaded by it.
 local function find()
@@ -87,7 +87,7 @@ function M.folder(run, ctx, args, default, title)
       total = total + 1
       local item = folder_item(rel, default)
       bytes = bytes + #rex.json.encode(item) + 1
-      if #items < find().MAX_ITEMS and bytes <= MAX_BYTES and #items == total - 1 then
+      if #items < find().MAX_ITEMS and bytes <= M.MAX_BYTES and #items == total - 1 then
         items[#items + 1] = item
       end
     end
@@ -158,16 +158,17 @@ function M.note(run, ctx, args, default, title)
       rest[#rest + 1] = e
     end
   end
-  if #rest == 0 and (default == "daily" or #entries > 0) then
+  if #rest == 0 and default == "daily" then
     return default
   end
-  local items, _, _, rels = findlist.items(rest, find().MAX_ITEMS, MAX_BYTES, rex.json.encode)
+  local items, _, _, rels = findlist.items(rest, find().MAX_ITEMS, M.MAX_BYTES, rex.json.encode)
   local lead = {}
   local pick_rels = {}
   if default == "daily" then
     lead[1] = { id = "daily", title = "Today's daily note", icon = "calendar", detail = "default" }
   else
-    local one = findlist.items({ { rel = default_rel, mtime = 0 } }, 1, MAX_BYTES, rex.json.encode)
+    local one =
+      findlist.items({ { rel = default_rel, mtime = 0 } }, 1, M.MAX_BYTES, rex.json.encode)
     one[1].id = "default"
     one[1].detail = "default"
     lead[1] = one[1]

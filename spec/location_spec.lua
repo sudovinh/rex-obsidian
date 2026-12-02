@@ -118,6 +118,16 @@ describe("location", function()
       assert.equal("Showing 2 of 3; type a path for any", f.prompts[1].placeholder)
     end)
 
+    it("caps the folder list by size", function()
+      local max = location.MAX_BYTES
+      location.MAX_BYTES = 120
+      local f = fake({ { nil, "cancelled" } })
+      location.folder(make_run(), {}, {}, "")
+      location.MAX_BYTES = max
+      assert.is_true(#f.prompts[1].items < 3)
+      assert.is_truthy(f.prompts[1].placeholder:find("^Showing"))
+    end)
+
     it("does not list a slashed default twice", function()
       local f = fake({ "a" })
       location.folder(make_run(), {}, {}, "/a/")
@@ -179,9 +189,15 @@ describe("location", function()
       os.execute("rm -r '" .. vault .. "/n1.md' '" .. vault .. "/sub'")
       local f = fake({})
       assert.equal("daily", location.note(make_run(), {}, {}, "daily"))
-      helper.write(vault .. "/only.md", "")
-      assert.equal("only.md", location.note(make_run(), {}, {}, "only.md"))
       assert.equal(0, #f.prompts)
+    end)
+
+    it("still asks when the default note is the only note", function()
+      os.execute("rm -r '" .. vault .. "/n1.md' '" .. vault .. "/sub'")
+      helper.write(vault .. "/only.md", "")
+      local f = fake({ "daily" })
+      assert.equal("daily", location.note(make_run(), {}, {}, "only.md"))
+      assert.same({ "default", "daily" }, ids(f.prompts[1].items))
     end)
 
     it("uses note= and the default without asking", function()
