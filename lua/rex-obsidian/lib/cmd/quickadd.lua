@@ -67,7 +67,13 @@ function M.refresh(opts)
   if M.shown == nil or opts.quickadd == false or M.available(opts) == M.shown then
     return
   end
-  local ok, err = rex.call("server.config_reload", {})
+  -- A failed call returns nil and the server's message; older Rex has no rex.call.
+  local ok, err
+  if type(rex.call) == "function" then
+    ok, err = rex.call("server.config_reload", {})
+  else
+    err = "rex.call is not available"
+  end
   if not ok then
     rex.log("warn", "rex-obsidian: run rex config reload to update QuickAdd: " .. tostring(err))
   end

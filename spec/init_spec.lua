@@ -152,19 +152,72 @@ describe("init", function()
       assert.is_table(registered("task"))
     end)
 
-    it("reloads the config when a saved vault change shows QuickAdd", function()
-      setup({ editor = { "vi" } })
-      assert.is_nil(registered("obsidian_quickadd"))
-      helper.write(vault .. "/.obsidian/community-plugins.json", '["quickadd"]')
+    local function save_state(list)
       helper.write(
         home .. "/.config/rex/rex-obsidian.json",
-        helper.json.encode({ version = 1, vaults = { { name = "v", path = vault } } })
+        helper.json.encode({ version = 1, vaults = list, editor = { "vi" } })
       )
-      registered("obsidian_capture").run({ origin = "cli" }, { text = "hi" })
-      assert.equal(0, #f.server_calls)
-      require("rex-obsidian.lib.cmd.setup").saved = true
-      registered("obsidian_capture").run({ origin = "cli" }, { text = "hi" })
+    end
+
+    local function plain_vault(name, plugins)
+      local path = home .. "/" .. name
+      helper.write(path .. "/.obsidian/community-plugins.json", helper.json.encode(plugins))
+      return path
+    end
+
+    it("reloads the config when Set Up adds the first QuickAdd vault", function()
+      setup({})
+      assert.is_nil(registered("obsidian_quickadd"))
+      local v = home .. "/qa"
+      assert(os.execute("cp -R spec/fixtures/vault '" .. v .. "'") == 0)
+      helper.write(
+        v .. "/.obsidian/plugins/periodic-notes/data.json",
+        helper.json.encode({ daily = { enabled = true, folder = "d", format = "YYYY-MM-DD" } })
+      )
+      f = helper.fake_rex({
+        env = { HOME = home },
+        uname = "Darwin",
+        answers = { v, "type", "nvim", "save" },
+      })
+      rex.action = function(t)
+        actions[#actions + 1] = t
+      end
+      assert.is_true(registered("obsidian_setup").run({}, {}))
       assert.same({ { method = "server.config_reload", args = {} } }, f.server_calls)
+    end)
+
+    it("reloads the config when Remove Vault drops the last QuickAdd vault", function()
+      save_state({
+        { name = "qa", path = plain_vault("qa", { "quickadd" }) },
+        { name = "other", path = plain_vault("other", {}) },
+      })
+      setup({})
+      assert.is_table(registered("obsidian_quickadd"))
+      registered("obsidian_remove_vault").run({ origin = "cli" }, { vault = "qa" })
+      assert.equal(1, #f.server_calls)
+    end)
+
+    it("does not reload when QuickAdd stays the same", function()
+      save_state({
+        { name = "qa", path = plain_vault("qa", { "quickadd" }) },
+        { name = "other", path = plain_vault("other", {}) },
+      })
+      setup({})
+      registered("obsidian_remove_vault").run({ origin = "cli" }, { vault = "other" })
+      registered("obsidian_switch").run({ origin = "cli" }, { vault = "qa" })
+      assert.equal(0, #f.server_calls)
+    end)
+
+    it("logs when the reload fails", function()
+      save_state({ { name = "qa", path = plain_vault("qa", { "quickadd" }) } })
+      f = helper.fake_rex({ env = { HOME = home }, uname = "Darwin", call_error = "nope" })
+      rex.action = function(t)
+        actions[#actions + 1] = t
+      end
+      setup({})
+      registered("obsidian_remove_vault").run({ origin = "cli" }, { vault = "qa" })
+      assert.equal(1, #f.server_calls)
+      assert.truthy(f.logs[#f.logs].msg:find("rex config reload", 1, true))
     end)
 
     it("custom QuickAdd actions take named values from the command line", function()

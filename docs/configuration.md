@@ -54,7 +54,8 @@ require("rex-obsidian").setup{
   `note=` are ignored by custom actions that pin `new.folder` or `capture.target`.
 - `quickadd`: `false` removes the QuickAdd action. Otherwise it is listed only when a
   configured vault has the QuickAdd plugin turned on; Set Up and Remove Vault reload
-  Rex's config when that changes. Custom `quickadd` actions always stay, and fail with
+  Rex's config when that changes. Turning QuickAdd on in Obsidian needs a
+  `rex config reload`. Custom `quickadd` actions always stay, and fail with
   "QuickAdd is turned off in setup{}" when it is `false`.
 - `actions`: [custom actions](#custom-actions).
 

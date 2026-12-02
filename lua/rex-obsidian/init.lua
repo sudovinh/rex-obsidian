@@ -143,10 +143,11 @@ local function register(name, title, args, run, cfg)
     category = CATEGORY,
     args = args,
     run = function(ctx, given)
+      -- Set Up and Remove Vault set this; cleared first so a failed run can't leave it.
+      setup_cmd.vaults_changed = false
       local result = run(ctx or {}, given or {})
-      -- After the action is done, so a config reload can't cut it short.
-      if cfg and setup_cmd.saved then
-        setup_cmd.saved = false
+      if cfg and setup_cmd.vaults_changed then
+        setup_cmd.vaults_changed = false
         quickadd_cmd.refresh(cfg)
       end
       return result
@@ -159,7 +160,7 @@ function M.setup(opts)
   local cfg = config.validate(opts, log)
   -- Rex can't hide an action later, so QuickAdd shows only if a vault has it now.
   quickadd_cmd.shown = cfg.quickadd ~= false and quickadd_cmd.available(cfg)
-  setup_cmd.saved = false
+  setup_cmd.vaults_changed = false
   for _, b in ipairs(builtins(cfg)) do
     if b[1] ~= "obsidian_quickadd" or quickadd_cmd.shown then
       register(b[1], b[2], b[3], b[4], cfg)

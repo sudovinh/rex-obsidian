@@ -52,6 +52,7 @@ function M.run(opts, ctx, args)
     state.default = kept[1] and kept[1].name or nil
   end
   setup.save(sys.env, state)
+  setup.vaults_changed = true
   return true
 end
 
