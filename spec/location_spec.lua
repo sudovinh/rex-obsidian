@@ -101,13 +101,34 @@ describe("location", function()
     end)
 
     it("refuses paths outside the vault", function()
-      fake({ { text = "../x" }, { text = "/abs" } })
+      fake({ { text = "../x" }, { text = "/a/../../x" } })
       assert.has_error(function()
         location.folder(make_run(), {}, {}, "")
       end, location.INSIDE)
       assert.has_error(function()
         location.folder(make_run(), {}, {}, "")
       end, location.INSIDE)
+    end)
+
+    it("reads a leading slash as the vault root", function()
+      fake({ { text = "/Projects/new" } })
+      assert.equal("Projects/new", location.folder(make_run(), {}, {}, ""))
+      assert.equal("notes", location.folder(make_run(), {}, { folder = "/notes" }, ""))
+      assert.equal("x/y", location.folder(make_run(), {}, { folder = vault .. "/x/y" }, ""))
+    end)
+
+    it("uses the default when the folders can't be listed", function()
+      local f = helper.fake_rex({
+        uname = HOST_OS,
+        exec = function(argv)
+          if argv[1] == "find" then
+            return nil, "find timed out"
+          end
+        end,
+      })
+      assert.equal("a", location.folder(make_run(), {}, {}, "a"))
+      assert.equal(0, #f.prompts)
+      assert.equal("warn", f.logs[#f.logs].level)
     end)
 
     it("returns nil when cancelled", function()
@@ -214,6 +235,15 @@ describe("location", function()
       assert.equal("n1.md", location.note(make_run(), { origin = "api" }, {}, "n1.md"))
       assert.equal("daily", location.note(make_run({ choose_location = false }), {}, {}, "daily"))
       assert.equal(0, #f.prompts)
+    end)
+
+    it("uses the default when the notes can't be listed", function()
+      local f = fake({})
+      local run = make_run()
+      run.os_name = "Plan9"
+      assert.equal("daily", location.note(run, {}, {}, "daily"))
+      assert.equal(0, #f.prompts)
+      assert.equal("warn", f.logs[#f.logs].level)
     end)
 
     it("refuses paths outside the vault and returns nil when cancelled", function()

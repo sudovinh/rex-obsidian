@@ -22,6 +22,12 @@ end
 -- Typed text to a clean vault-relative path ("" is the root), or raises INSIDE.
 local function clean(run, text)
   text = trim(text):gsub("/+$", "")
+  -- The list shows the root as "/", so "/x" means x; a full path inside the vault works too.
+  local vault = paths.normalize(run.vault.path)
+  if text:sub(1, #vault + 1) == vault .. "/" then
+    text = text:sub(#vault + 2)
+  end
+  text = text:gsub("^/+", "")
   if text == "" then
     return ""
   end
@@ -41,7 +47,7 @@ local function list_folders(run)
   local argv = findlist.folders_argv(run.vault.path, prune)
   local res, err = fs.exec(argv, find().TIMEOUT)
   if not res then
-    error(err, 0)
+    return nil, err
   end
   if res.code ~= 0 then
     rex.log(
@@ -70,7 +76,11 @@ function M.folder(run, ctx, args, default, title)
   if skip(run, ctx) then
     return default
   end
-  local folders = list_folders(run)
+  local folders, err = list_folders(run)
+  if not folders then
+    rex.log("warn", "rex-obsidian: could not list folders: " .. tostring(err))
+    return default
+  end
   if #folders == 0 and default == "" then
     return default
   end
@@ -150,7 +160,11 @@ function M.note(run, ctx, args, default, title)
   if skip(run, ctx) then
     return default
   end
-  local entries = find().list_notes(run)
+  local entries, err = find().list_notes(run)
+  if not entries then
+    rex.log("warn", "rex-obsidian: could not list notes: " .. tostring(err))
+    return default
+  end
   local default_rel = default ~= "daily" and paths.with_md(default) or nil
   local rest = {}
   for _, e in ipairs(entries) do

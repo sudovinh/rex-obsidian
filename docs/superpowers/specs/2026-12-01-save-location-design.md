@@ -29,7 +29,7 @@ Anti-goal: breaking `rex do` scripts or custom actions that already name a place
   `daily`, even before the note exists), then notes newest first, as Find Note lists them.
 - **Typing:** filters the list. A typed path that doesn't exist creates it: a folder with
   `mkdir -p`; a note as an empty `.md` file before the entry is written. Paths stay
-  inside the vault (no `..`, no leading `/`); otherwise an error.
+  inside the vault (no `..`; a leading `/` means the vault root); otherwise an error.
 - **Order:** the place is asked before the text or title, so a refusal never loses
   typed text (as Capture does today).
 - **Command line:** `folder=` and `note=` skip the question. From `rex do` without them,

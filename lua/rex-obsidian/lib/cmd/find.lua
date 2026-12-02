@@ -12,6 +12,7 @@ M.MAX_ITEMS = 2000
 local MAX_BYTES = 60 * 1024
 M.TIMEOUT = 20
 
+-- The vault's notes, or nil and an error when find can't run.
 function M.list_notes(run)
   local prune, skipped = findlist.prune_list(run.settings)
   for _, filter in ipairs(skipped) do
@@ -19,12 +20,12 @@ function M.list_notes(run)
   end
   local argv, err = findlist.argv(run.vault.path, prune, run.os_name)
   if not argv then
-    error(err, 0)
+    return nil, err
   end
   local res
   res, err = fs.exec(argv, M.TIMEOUT)
   if not res then
-    error(err, 0)
+    return nil, err
   end
   -- find exits non-zero on unreadable folders but still lists the rest.
   if res.code ~= 0 then
@@ -48,7 +49,10 @@ function M.run(opts, ctx)
   if not run then
     return
   end
-  local entries = M.list_notes(run)
+  local entries, err = M.list_notes(run)
+  if not entries then
+    error(err, 0)
+  end
   local items, shown, total, rels = findlist.items(entries, M.MAX_ITEMS, MAX_BYTES, rex.json.encode)
   local placeholder = "Filter notes"
   if shown < total then

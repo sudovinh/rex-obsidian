@@ -42,8 +42,9 @@ rex do obsidian_capture --args '{"text":"1.10"}'
   Task ask for a note. The default is first, marked default; Enter keeps the old
   behavior. The lists come from the open vault and hide dot folders, the templates
   folder, and Obsidian's Excluded files. The root shows as `/`. Typing filters; a path
-  that doesn't exist is created (the folder, or an empty note). Paths outside the vault
-  are refused. With only one choice there is no question. Large vaults show the folders
+  that doesn't exist is created (the folder, or an empty note). `/x` means `x` in the
+  vault; paths outside the vault are refused. If the list can't be read, the default is
+  used. With only one choice there is no question. Large vaults show the folders
   that fit, alphabetically, or the newest notes that fit; typing reaches the
   rest. Custom actions with `new.folder` or `capture.target` never ask where
   to save. Turn the questions off with `choose_location = false`.
