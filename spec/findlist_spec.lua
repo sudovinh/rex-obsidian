@@ -224,3 +224,19 @@ describe("findlist trailing-slash vault", function()
     assert.same({ { rel = "a.md", mtime = 5 } }, fl.parse("5\t/v/a.md\n", "/v/"))
   end)
 end)
+
+describe("findlist.folders_argv and parse_folders", function()
+  it("lists folders with the same prunes", function()
+    local argv = fl.folders_argv("/v", { "tpl" })
+    assert.same(
+      { "find", "-H", "/v", "-mindepth", "1", "(", "-name", ".*" },
+      { unpack(argv, 1, 8) }
+    )
+    assert.same({ "-prune", "-o", "-type", "d", "-print" }, { unpack(argv, #argv - 4) })
+    assert.is_truthy(table.concat(argv, " "):find("/v/tpl", 1, true))
+  end)
+
+  it("returns sorted vault-relative folders", function()
+    assert.same({ "a b", "b" }, fl.parse_folders("/v/b\n/v/a b\n", "/v"))
+  end)
+end)

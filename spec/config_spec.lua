@@ -25,6 +25,13 @@ describe("config", function()
       assert.same({}, logs)
     end)
 
+    it("defaults choose_location to true and rejects non-booleans", function()
+      assert.is_true(config.validate({}, log).choose_location)
+      local c = config.validate({ choose_location = "no" }, log)
+      assert.is_true(c.choose_location)
+      assert.same({ "error: choose_location must be a boolean" }, logs)
+    end)
+
     it("accepts nil opts", function()
       assert.equal("float", config.validate(nil, log).open_in)
       assert.same({}, logs)

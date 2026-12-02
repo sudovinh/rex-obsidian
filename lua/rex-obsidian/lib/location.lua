@@ -1,0 +1,187 @@
+-- "Choose where to save": pick a vault folder or note, or skip the question.
+local findlist = require("rex-obsidian.lib.findlist")
+local fs = require("rex-obsidian.lib.fs")
+local paths = require("rex-obsidian.lib.paths")
+local ui = require("rex-obsidian.lib.ui")
+
+local M = {}
+
+M.INSIDE = "Type a path inside the vault, such as notes/ideas."
+
+local MAX_BYTES = 60 * 1024
+
+-- find.lua is loaded on use: the commands that call this module are loaded by it.
+local function find()
+  return require("rex-obsidian.lib.cmd.find")
+end
+
+local function trim(s)
+  return (s:gsub("^%s+", ""):gsub("%s+$", ""))
+end
+
+-- Typed text to a clean vault-relative path ("" is the root), or raises INSIDE.
+local function clean(run, text)
+  text = trim(text):gsub("/+$", "")
+  if text == "" then
+    return ""
+  end
+  local abs = paths.resolve(run.vault.path, text)
+  if not abs then
+    error(M.INSIDE, 0)
+  end
+  return paths.normalize(text)
+end
+
+local function skip(run, ctx, args, key)
+  if args and args[key] ~= nil then
+    return true
+  end
+  return ui.headless(ctx) or run.opts.choose_location == false
+end
+
+local function list_folders(run)
+  local prune = findlist.prune_list(run.settings)
+  local argv = findlist.folders_argv(run.vault.path, prune)
+  local res, err = fs.exec(argv, find().TIMEOUT)
+  if not res then
+    error(err, 0)
+  end
+  if res.code ~= 0 then
+    rex.log(
+      "warn",
+      "rex-obsidian: find exited " .. tostring(res.code) .. ": " .. tostring(res.stderr)
+    )
+  end
+  return findlist.parse_folders(res.stdout, run.vault.path)
+end
+
+local function folder_item(id, default)
+  local item = { id = id, title = id == "/" and "/ (vault root)" or id, icon = "folder" }
+  if id == (default == "" and "/" or default) then
+    item.detail = "default"
+  end
+  return item
+end
+
+-- default is a vault-relative folder ("" is the root). Nil means cancelled.
+function M.folder(run, ctx, args, default, title)
+  default = default or ""
+  local given = args and args.folder
+  if given ~= nil then
+    return clean(run, tostring(given))
+  end
+  if skip(run, ctx, args, "folder") then
+    return default
+  end
+  local folders = list_folders(run)
+  if #folders == 0 then
+    return default
+  end
+  local first = default == "" and "/" or default
+  local items = { folder_item(first, default) }
+  if first ~= "/" then
+    items[#items + 1] = folder_item("/", default)
+  end
+  for _, rel in ipairs(folders) do
+    if rel ~= first then
+      items[#items + 1] = folder_item(rel, default)
+    end
+  end
+  local answer = ui.pick({
+    title = title or "Obsidian: Folder",
+    placeholder = "Filter folders, or type a new one",
+    items = items,
+    allow_other = true,
+  })
+  if answer == nil then
+    return nil
+  end
+  if type(answer) == "table" then
+    local text = trim(answer.text or "")
+    if text == "" then
+      return nil
+    end
+    if text == "/" then
+      return ""
+    end
+    return clean(run, text)
+  end
+  if answer == "/" then
+    return ""
+  end
+  return answer
+end
+
+-- Note target for typed text: an existing note by name, else a new .md path.
+local function typed_note(run, text, entries)
+  text = trim(text)
+  if text == "" then
+    return nil
+  end
+  local rel = clean(run, text)
+  if rel == "" then
+    error(M.INSIDE, 0)
+  end
+  if entries then
+    local found = findlist.match(entries, rel)
+    if found then
+      return found
+    end
+  end
+  return paths.with_md(rel)
+end
+
+-- default is "daily" or a note path. Returns "daily", a vault-relative note path, or nil.
+function M.note(run, ctx, args, default, title)
+  default = default or "daily"
+  local given = args and args.note
+  if given ~= nil then
+    return given == "daily" and "daily" or typed_note(run, tostring(given))
+  end
+  if skip(run, ctx, args, "note") then
+    return default
+  end
+  local entries = find().list_notes(run)
+  local default_rel = default ~= "daily" and paths.with_md(default) or nil
+  local rest = {}
+  for _, e in ipairs(entries) do
+    if e.rel ~= default_rel then
+      rest[#rest + 1] = e
+    end
+  end
+  local items, _, _, rels = findlist.items(rest, find().MAX_ITEMS, MAX_BYTES, rex.json.encode)
+  local lead = {}
+  local pick_rels = {}
+  if default == "daily" then
+    lead[1] = { id = "daily", title = "Today's daily note", icon = "calendar", detail = "default" }
+  else
+    local one = findlist.items({ { rel = default_rel, mtime = 0 } }, 1, MAX_BYTES, rex.json.encode)
+    one[1].id = "default"
+    one[1].detail = "default"
+    lead[1] = one[1]
+    pick_rels.default = default_rel
+    lead[2] = { id = "daily", title = "Today's daily note", icon = "calendar" }
+  end
+  for _, item in ipairs(items) do
+    lead[#lead + 1] = item
+    pick_rels[item.id] = rels[tonumber(item.id)]
+  end
+  local answer = ui.pick({
+    title = title or "Obsidian: Note",
+    placeholder = "Filter notes, or type a new one",
+    items = lead,
+    allow_other = true,
+  })
+  if answer == nil then
+    return nil
+  end
+  if type(answer) == "table" then
+    return typed_note(run, answer.text or "", entries)
+  end
+  if answer == "daily" then
+    return "daily"
+  end
+  return pick_rels[answer] or error("Note not found: " .. tostring(answer), 0)
+end
+
+return M

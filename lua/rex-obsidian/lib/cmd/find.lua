@@ -10,9 +10,9 @@ local M = {}
 M.MAX_ITEMS = 2000
 
 local MAX_BYTES = 60 * 1024
-local TIMEOUT = 20
+M.TIMEOUT = 20
 
-local function list_notes(run)
+function M.list_notes(run)
   local prune, skipped = findlist.prune_list(run.settings)
   for _, filter in ipairs(skipped) do
     rex.log("info", "rex-obsidian: skipping regex ignore filter " .. filter)
@@ -22,7 +22,7 @@ local function list_notes(run)
     error(err, 0)
   end
   local res
-  res, err = fs.exec(argv, TIMEOUT)
+  res, err = fs.exec(argv, M.TIMEOUT)
   if not res then
     error(err, 0)
   end
@@ -48,7 +48,7 @@ function M.run(opts, ctx)
   if not run then
     return
   end
-  local entries = list_notes(run)
+  local entries = M.list_notes(run)
   local items, shown, total, rels = findlist.items(entries, M.MAX_ITEMS, MAX_BYTES, rex.json.encode)
   local placeholder = "Filter notes"
   if shown < total then
