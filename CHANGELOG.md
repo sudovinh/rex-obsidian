@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+
+- New Note and Save Pane Output ask for a folder; Capture and Capture Task ask for a
+  note. Enter keeps the default.
+- `folder=` and `note=` arguments pick the location from `rex do`.
+- `setup{ choose_location = false }` turns the questions off.
+
 ## 0.1.5 - 2026-12-01
 
 - Set Up and actions require a confirmed editor; installs without a saved one get Set Up

@@ -57,7 +57,7 @@ rex.bind("cmd+shift+f", "obsidian_find")
 
 | Action | What it does |
 | --- | --- |
-| Capture… | Adds a line to today's daily note. |
+| Capture… | Adds a line to today's daily note, or a note you pick. |
 | Capture Task… | Adds a `- [ ] task` to today's daily note. |
 | New Note… | Creates a note, optionally from a template, and opens it. |
 | Today | Opens today's daily note, creating it if needed. |

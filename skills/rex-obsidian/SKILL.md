@@ -26,11 +26,14 @@ prompt.
 | Set the editor notes open in | `rex do obsidian_editor editor="nvim"` |
 
 Users can add custom actions in `setup{ actions = ... }`; `rex actions` lists every
-registered `obsidian_*` and custom name. Custom capture actions take `text`, new-note
-actions take `title` and `template`, QuickAdd actions take `value_<name>`.
+registered `obsidian_*` and custom name. Custom capture actions take `text` and `note`, new-note
+actions take `title`, `template`, and `folder`, QuickAdd actions take `value_<name>`.
 
 ## Gotchas
 
+- Add `folder=` (`obsidian_new`, `obsidian_save_output`) or `note=` (`obsidian_capture`,
+  `obsidian_task`) to pick where to save, as a vault-relative path; a missing folder or
+  note is created. Without it, the default is used.
 - `obsidian_new` and `obsidian_today` open an editor pane in the user's Rex window. Run
   them when the user wants the note in front of them; to only write, use capture.
 - `obsidian_save_output` saves the pane it runs from when that is a terminal, else the
