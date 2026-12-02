@@ -421,7 +421,21 @@ local function has_name(vaults, name)
   return false
 end
 
-local STATE_KEYS = { version = true, default = true, vaults = true, editor = true }
+local STATE_KEYS =
+  { version = true, default = true, vaults = true, editor = true, last_folders = true }
+
+-- New Note's last folder per vault path. map turns keys into or out of ~ form.
+local function clean_last_folders(tbl, home, map)
+  local out = {}
+  if type(tbl) == "table" then
+    for k, v in pairs(tbl) do
+      if nonempty(k) and type(v) == "string" then
+        out[home and map and map(k, home) or k] = v
+      end
+    end
+  end
+  return out
+end
 
 -- Keys this version doesn't know, kept so rewriting the file doesn't drop them.
 local function extra_keys(tbl)
@@ -456,6 +470,7 @@ function M.decode_state(tbl, home)
     default = default,
     vaults = vaults,
     editor = is_string_list(tbl.editor) and copy(tbl.editor) or nil,
+    last_folders = clean_last_folders(tbl.last_folders, home, expand),
     extra = extra_keys(tbl),
   }
 end
@@ -467,6 +482,8 @@ function M.encode_state(state, home)
   out.default = state.default
   out.vaults = clean_vaults(state.vaults, home, paths.collapse)
   out.editor = state.editor and copy(state.editor) or nil
+  local last = clean_last_folders(state.last_folders, home, paths.collapse)
+  out.last_folders = next(last) and last or nil
   return out
 end
 
@@ -489,6 +506,7 @@ function M.add_vault(state, name, path)
     default = state.default,
     editor = state.editor,
     vaults = {},
+    last_folders = copy(state.last_folders),
     extra = copy(state.extra),
   }
   local entry = {}

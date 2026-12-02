@@ -4,6 +4,7 @@ local fs = require("rex-obsidian.lib.fs")
 local location = require("rex-obsidian.lib.location")
 local paths = require("rex-obsidian.lib.paths")
 local runtime = require("rex-obsidian.lib.runtime")
+local setup = require("rex-obsidian.lib.cmd.setup")
 local templates = require("rex-obsidian.lib.templates")
 local ui = require("rex-obsidian.lib.ui")
 
@@ -277,6 +278,18 @@ local function ask_template(run, ctx, args, spec)
   return paths.join(run.settings.templates_folder, id)
 end
 
+-- Saves the folder picked in New Note's list as this vault's last one. Reads the state
+-- again so changes made since this run started aren't lost.
+local function remember(run, folder)
+  local state, err = runtime.read_state(run.env)
+  if err then
+    error(err, 0)
+  end
+  state.last_folders = state.last_folders or {}
+  state.last_folders[run.vault.path] = folder
+  setup.save(run.env, state)
+end
+
 -- spec = { folder, template } for custom actions; vault_name picks their vault.
 function M.new(opts, ctx, args, spec, vault_name)
   spec = spec or {}
@@ -284,9 +297,11 @@ function M.new(opts, ctx, args, spec, vault_name)
   if not run then
     return
   end
-  local folder = spec.folder
+  local folder, asked = spec.folder, false
   if folder == nil then
-    folder = location.folder(run, ctx, args, run.settings.new_file.folder, TITLE .. ": Folder")
+    local last = (run.state.last_folders or {})[run.vault.path]
+    folder, asked =
+      location.folder(run, ctx, args, run.settings.new_file.folder, TITLE .. ": Folder", last)
     if folder == nil then
       return
     end
@@ -301,6 +316,9 @@ function M.new(opts, ctx, args, spec, vault_name)
   end
   local rel, notice = M.create_titled(run, title, template ~= "" and template or nil, folder)
   ui.open(run, rel, ctx)
+  if asked then
+    remember(run, folder)
+  end
   if notice then
     error(notice, 0)
   end
