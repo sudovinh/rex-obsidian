@@ -24,8 +24,15 @@ describe("init", function()
     require("rex-obsidian").setup(opts)
   end
 
+  -- A temp HOME with a QuickAdd vault, so every built-in shows on any machine.
   before_each(function()
-    f = helper.fake_rex({})
+    local home = helper.tmpdir()
+    helper.write(home .. "/qa/.obsidian/community-plugins.json", '["quickadd"]')
+    helper.write(
+      home .. "/.config/rex/rex-obsidian.json",
+      helper.json.encode({ version = 1, vaults = { { name = "qa", path = home .. "/qa" } } })
+    )
+    f = helper.fake_rex({ env = { HOME = home } })
     actions = {}
     rex.action = function(t)
       actions[#actions + 1] = t
