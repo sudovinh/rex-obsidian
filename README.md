@@ -7,7 +7,7 @@ start a note from a template, or open any note in your editor, without leaving R
 
 It edits your vault's Markdown files directly, so Obsidian doesn't need to be running.
 
-![Capturing, opening today's note, and creating and finding a note from the Rex palette](assets/demo.gif)
+![Capturing to a note and today's note, stepping through daily notes, creating a note in the last-used folder, then searching and finding notes from the Rex palette](assets/demo.gif)
 
 ## Install
 
@@ -61,7 +61,9 @@ rex.bind("cmd+shift+f", "obsidian_find")
 | Capture Task… | Adds a `- [ ] task` to today's daily note, or a note you pick. |
 | New Note… | Creates a note in a folder you pick, optionally from a template, and opens it. |
 | Today | Opens today's daily note, creating it if needed. |
+| Previous / Next Daily Note | Opens the nearest earlier or later daily note. |
 | Find Note… | Opens any note; typing a new name creates it. |
+| Search Notes… | Finds notes containing some text and opens the one you pick. |
 | Save Pane Output… | Saves a terminal pane's recent output as a note in a folder you pick. |
 | QuickAdd… | Runs a QuickAdd choice in Obsidian (needs Obsidian). |
 
