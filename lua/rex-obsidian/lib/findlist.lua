@@ -65,6 +65,33 @@ function M.folders_argv(vault, prune)
   return argv
 end
 
+-- Finds the first line containing text (literal, any case) in each note.
+function M.grep_argv(vault, prune, text)
+  vault = strip_slashes(vault)
+  local argv = { "find", "-H", vault, "-mindepth", "1" }
+  append(argv, unpack(prune_group(vault, prune)))
+  append(argv, "-prune", "-o", "-name", "*.md", "-type", "f")
+  append(argv, "-exec", "grep", "-H", "-n", "-i", "-F", "-m", "1", "--null", "-e", text)
+  append(argv, "{}", "+")
+  return argv
+end
+
+-- Lines are "<path>\0<line>:<text>". Returns { rel, line, text } for each.
+function M.parse_grep(stdout, vault)
+  local prefix = strip_slashes(vault) .. "/"
+  local out = {}
+  for record in (stdout or ""):gmatch("[^\n]+") do
+    local path, line, text = record:match("^([^%z]+)%z(%d+):(.*)$")
+    if path then
+      if path:sub(1, #prefix) == prefix then
+        path = path:sub(#prefix + 1)
+      end
+      out[#out + 1] = { rel = path, line = tonumber(line), text = (text:gsub("\r$", "")) }
+    end
+  end
+  return out
+end
+
 -- Vault-relative folder paths, sorted.
 function M.parse_folders(stdout, vault)
   local prefix = strip_slashes(vault) .. "/"

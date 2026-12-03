@@ -270,4 +270,38 @@ describe("ui.open", function()
     assert.is_table(fake.calls[1].args.layout)
     assert.same({ block_id = "block:1" }, fake.calls[2].args)
   end)
+
+  it("labels the opened pane with the note path", function()
+    fake = helper.fake_rex({ session = { new_layer = { block_ids = { "block:9" } } } })
+    local id = ui.open(run_with({}), "Daily/2026-12-01.md", {})
+    assert.equal("block:9", id)
+    assert.same({
+      name = "set_block_label",
+      args = { block_id = "block:9", label = "v: Daily/2026-12-01.md" },
+    }, fake.calls[3])
+  end)
+
+  it("trims long labels from the left", function()
+    local rel = string.rep("é", 150) .. ".md"
+    local label = ui.label("v", rel)
+    local chars = select(2, label:gsub("[^\128-\191]", ""))
+    assert.equal(128, chars)
+    assert.equal("…", label:sub(1, 3))
+    assert.equal(rel:sub(-#label + 3), label:sub(4))
+    assert.equal("v: a/b.md", ui.label("v", "a/b.md"))
+  end)
+
+  it("a failed label only logs", function()
+    fake = helper.fake_rex({
+      session = {
+        set_block_label = function()
+          return nil, "boom"
+        end,
+      },
+    })
+    ui.open(run_with({}), "a.md", {})
+    assert.equal("focus_block", fake.calls[2].name)
+    assert.equal("warn", fake.logs[#fake.logs].level)
+    assert.matches("boom", fake.logs[#fake.logs].msg)
+  end)
 end)

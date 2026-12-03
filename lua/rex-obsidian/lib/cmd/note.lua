@@ -42,10 +42,10 @@ function M.offloaded(rel)
   return rel .. " is offloaded to iCloud. Download it in Finder first."
 end
 
--- Folder plus the formatted date; formats with "/" make subfolders.
-function M.daily_path(run)
+-- Folder plus the date t (default today) formatted; formats with "/" make subfolders.
+function M.daily_path(run, t)
   local daily = run.settings.daily
-  return paths.join(daily.folder, dates.format(daily.format, run.now) .. ".md")
+  return paths.join(daily.folder, dates.format(daily.format, t or run.now) .. ".md")
 end
 
 -- Creates abs with content unless it appeared meanwhile.

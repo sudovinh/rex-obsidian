@@ -112,6 +112,7 @@ local SESSION_ARGS = {
   new_window = keys("session_id", "focus", "layout", "window_label"),
   focus_block = keys("session_id", "block_id"),
   describe_block = keys("session_id", "block_id"),
+  set_block_label = keys("session_id", "block_id", "label"),
   view = keys("session_id"),
 }
 

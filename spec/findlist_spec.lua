@@ -240,3 +240,49 @@ describe("findlist.folders_argv and parse_folders", function()
     assert.same({ "a b", "b" }, fl.parse_folders("/v/b\n/v/a b\n", "/v"))
   end)
 end)
+
+describe("findlist grep", function()
+  it("builds the grep argv", function()
+    assert.same({
+      "find",
+      "-H",
+      "/v",
+      "-mindepth",
+      "1",
+      "(",
+      "-name",
+      ".*",
+      "-o",
+      "-path",
+      "/v/tpl",
+      ")",
+      "-prune",
+      "-o",
+      "-name",
+      "*.md",
+      "-type",
+      "f",
+      "-exec",
+      "grep",
+      "-H",
+      "-n",
+      "-i",
+      "-F",
+      "-m",
+      "1",
+      "--null",
+      "-e",
+      "-x",
+      "{}",
+      "+",
+    }, fl.grep_argv("/v/", { "tpl" }, "-x"))
+  end)
+
+  it("parses null-separated grep output", function()
+    local out = "/v/a b.md\0" .. "3:has: colon\n" .. "junk\n" .. "/v/s/c.md\0" .. "10:  x  \n"
+    assert.same({
+      { rel = "a b.md", line = 3, text = "has: colon" },
+      { rel = "s/c.md", line = 10, text = "  x  " },
+    }, fl.parse_grep(out, "/v"))
+  end)
+end)
