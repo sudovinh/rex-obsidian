@@ -14,7 +14,7 @@
 
 - The search window is 10 years back (3650 days) and 1 year ahead (366 days) from the start date.
 - No date parsing. Compare the label with `note.daily_path(run, t)` for candidate days.
-- Labels are the vault-relative note path. Over 128 chars, keep the last 127 and prefix `…`. A failed `set_block_label` only logs `warn`.
+- Labels are `<vault name>: <vault-relative path>`. Over 128 chars, keep the last 127 and prefix `…`. A failed `set_block_label` only logs `warn`.
 - Messages: `No earlier daily note` / `No later daily note`. Nothing is created.
 - Search is literal and case-insensitive (`grep -i -F`), one match per note (`-m 1`). It skips the same folders as Find Note (`findlist.prune_list`).
 - Search caps: `find.MAX_ITEMS` items and 60 KB, like Find Note. Newest first.

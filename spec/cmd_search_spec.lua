@@ -85,7 +85,7 @@ describe("search.run", function()
         labelled = c.args.label
       end
     end
-    assert.equal("sub/b: c.md", labelled)
+    assert.equal("v: sub/b: c.md", labelled)
   end)
 
   it("returns matches from rex do", function()

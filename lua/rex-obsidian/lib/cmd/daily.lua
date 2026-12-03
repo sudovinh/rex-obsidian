@@ -39,7 +39,7 @@ end
 local function day_of(run, label)
   for i = -M.BACK, M.AHEAD do
     local t = dates.add_days(run.now, i)
-    if note.daily_path(run, t) == label then
+    if ui.label(run.vault.name, note.daily_path(run, t)) == label then
       return t
     end
   end
@@ -53,15 +53,24 @@ local function start_day(run, ctx, args)
   return label and day_of(run, label) or run.now
 end
 
--- Days from the start up to the window's edge, nearest first.
+local function noon(t)
+  return os.time({ year = t.year, month = t.month, day = t.day, hour = 12 })
+end
+
+-- The nearest existing daily note after start in direction dir, inside the window.
 local function nearest(run, start, dir)
   local now = run.now
-  local limit = dir < 0 and dates.add_days(now, -M.BACK) or dates.add_days(now, M.AHEAD)
-  local stop = os.time({ year = limit.year, month = limit.month, day = limit.day, hour = 12 })
+  local edge = dates.add_days(now, dir < 0 and -M.BACK or M.AHEAD)
+  local far = dates.add_days(now, dir < 0 and M.AHEAD + 1 or -M.BACK - 1)
+  local stop = noon(edge)
   local t = start
+  -- A start past the far edge begins there, so a far date= can't walk for ages.
+  if (dir < 0 and noon(t) > noon(far)) or (dir > 0 and noon(t) < noon(far)) then
+    t = far
+  end
   while true do
     t = dates.add_days(t, dir)
-    local at = os.time({ year = t.year, month = t.month, day = t.day, hour = 12 })
+    local at = noon(t)
     if (dir < 0 and at < stop) or (dir > 0 and at > stop) then
       return nil
     end

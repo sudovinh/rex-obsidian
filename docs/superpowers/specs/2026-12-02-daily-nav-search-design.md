@@ -29,7 +29,7 @@ Anti-goal: anything that assumes a folder layout or date format.
   later). Nothing is created.
 - Opens like Today, from the palette or `rex do`, and returns `{ path = rel }`.
 
-**Pane labels:** every pane the plugin opens gets the note's vault path as its label
+**Pane labels:** every pane the plugin opens gets `<vault name>: <note path>` as its label
 (`set_block_label`, max 128 chars, trimmed from the left). A failed label call only logs.
 
 **Search Notes…** (`obsidian_search`):

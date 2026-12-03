@@ -277,18 +277,18 @@ describe("ui.open", function()
     assert.equal("block:9", id)
     assert.same({
       name = "set_block_label",
-      args = { block_id = "block:9", label = "Daily/2026-12-01.md" },
+      args = { block_id = "block:9", label = "v: Daily/2026-12-01.md" },
     }, fake.calls[3])
   end)
 
   it("trims long labels from the left", function()
     local rel = string.rep("é", 150) .. ".md"
-    local label = ui.label(rel)
+    local label = ui.label("v", rel)
     local chars = select(2, label:gsub("[^\128-\191]", ""))
     assert.equal(128, chars)
     assert.equal("…", label:sub(1, 3))
     assert.equal(rel:sub(-#label + 3), label:sub(4))
-    assert.equal("a/b.md", ui.label("a/b.md"))
+    assert.equal("v: a/b.md", ui.label("v", "a/b.md"))
   end)
 
   it("a failed label only logs", function()

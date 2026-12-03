@@ -61,8 +61,9 @@ end
 
 local MAX_LABEL = 128
 
--- The note path, cut from the left to Rex's 128-character label limit.
-function M.label(rel)
+-- "<vault>: <note path>", cut from the left to Rex's 128-character label limit.
+function M.label(vault_name, rel)
+  rel = tostring(vault_name) .. ": " .. rel
   local chars = select(2, rel:gsub("[^\128-\191]", ""))
   if chars <= MAX_LABEL then
     return rel
@@ -91,7 +92,8 @@ function M.open(run, rel_path, ctx)
   local id = type(res.block_ids) == "table" and res.block_ids[1]
   if id then
     rex.session.focus_block({ block_id = id })
-    local ok, why = rex.session.set_block_label({ block_id = id, label = M.label(rel_path) })
+    local ok, why =
+      rex.session.set_block_label({ block_id = id, label = M.label(run.vault.name, rel_path) })
     if not ok then
       rex.log("warn", "rex-obsidian: could not label the pane: " .. tostring(why))
     end
