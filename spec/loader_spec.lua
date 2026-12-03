@@ -21,6 +21,8 @@ local NAMES = table.concat({
   "obsidian_task",
   "obsidian_new",
   "obsidian_today",
+  "obsidian_daily_prev",
+  "obsidian_daily_next",
   "obsidian_find",
   "obsidian_save_output",
   "obsidian_quickadd",
