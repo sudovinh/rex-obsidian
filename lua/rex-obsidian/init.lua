@@ -1,6 +1,7 @@
 -- rex-obsidian: Obsidian notes from Rex. Call setup{} from your Rex init.lua.
 local capture = require("rex-obsidian.lib.cmd.capture")
 local config = require("rex-obsidian.lib.config")
+local daily = require("rex-obsidian.lib.cmd.daily")
 local editor_cmd = require("rex-obsidian.lib.cmd.editor")
 local find = require("rex-obsidian.lib.cmd.find")
 local note = require("rex-obsidian.lib.cmd.note")
@@ -16,6 +17,7 @@ M.version = "0.1.5"
 
 local CATEGORY = "Obsidian"
 local TEXT = { text = "string?", note = "string?" }
+local DAY = { date = "string?" }
 local NEW = { title = "string?", template = "string?", folder = "string?" }
 -- No listed properties: Rex's KEY=VALUE parser then passes choice and any
 -- value_<name> through, typed by how each value is written.
@@ -57,6 +59,22 @@ local function builtins(cfg)
       nil,
       function(ctx)
         return note.today(cfg, ctx)
+      end,
+    },
+    {
+      "obsidian_daily_prev",
+      "Obsidian: Previous Daily Note",
+      DAY,
+      function(ctx, args)
+        return daily.step(cfg, ctx, args, -1)
+      end,
+    },
+    {
+      "obsidian_daily_next",
+      "Obsidian: Next Daily Note",
+      DAY,
+      function(ctx, args)
+        return daily.step(cfg, ctx, args, 1)
       end,
     },
     {

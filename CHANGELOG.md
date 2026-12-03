@@ -9,6 +9,8 @@
 - New Note lists the last folder picked in this vault first; the default stays listed.
 - The note list stays within its size cap and says when it's cut short.
 - An empty `note=` is refused.
+- Previous / Next Daily Note open the nearest existing daily note.
+- Panes opened by the plugin are labelled with the note's path.
 - QuickAdd… is listed only when a configured vault has the QuickAdd plugin turned on.
   Set Up and Remove Vault reload Rex's config when that changes.
 

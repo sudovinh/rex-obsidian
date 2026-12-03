@@ -7,6 +7,8 @@ local BUILTIN = {
   { "obsidian_task", "Obsidian: Capture Task…" },
   { "obsidian_new", "Obsidian: New Note…" },
   { "obsidian_today", "Obsidian: Today" },
+  { "obsidian_daily_prev", "Obsidian: Previous Daily Note" },
+  { "obsidian_daily_next", "Obsidian: Next Daily Note" },
   { "obsidian_find", "Obsidian: Find Note…" },
   { "obsidian_save_output", "Obsidian: Save Pane Output…" },
   { "obsidian_quickadd", "Obsidian: QuickAdd…" },
