@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.1.6 - 2026-12-03
 
 - New Note and Save Pane Output ask for a folder; Capture and Capture Task ask for a
   note. The default is listed first, except as below.
