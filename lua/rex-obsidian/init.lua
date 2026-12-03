@@ -8,6 +8,7 @@ local note = require("rex-obsidian.lib.cmd.note")
 local output = require("rex-obsidian.lib.cmd.output")
 local quickadd_cmd = require("rex-obsidian.lib.cmd.quickadd")
 local remove = require("rex-obsidian.lib.cmd.remove")
+local search = require("rex-obsidian.lib.cmd.search")
 local setup_cmd = require("rex-obsidian.lib.cmd.setup")
 local switch = require("rex-obsidian.lib.cmd.switch")
 
@@ -83,6 +84,14 @@ local function builtins(cfg)
       nil,
       function(ctx)
         return find.run(cfg, ctx)
+      end,
+    },
+    {
+      "obsidian_search",
+      "Obsidian: Search Notes…",
+      { text = "string?" },
+      function(ctx, args)
+        return search.run(cfg, ctx, args)
       end,
     },
     {

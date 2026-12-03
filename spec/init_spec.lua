@@ -10,6 +10,7 @@ local BUILTIN = {
   { "obsidian_daily_prev", "Obsidian: Previous Daily Note" },
   { "obsidian_daily_next", "Obsidian: Next Daily Note" },
   { "obsidian_find", "Obsidian: Find Note…" },
+  { "obsidian_search", "Obsidian: Search Notes…" },
   { "obsidian_save_output", "Obsidian: Save Pane Output…" },
   { "obsidian_quickadd", "Obsidian: QuickAdd…" },
   { "obsidian_switch", "Obsidian: Switch Vault…" },

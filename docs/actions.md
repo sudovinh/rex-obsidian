@@ -11,6 +11,7 @@ All actions are in the palette under the Obsidian category.
 | `obsidian_daily_prev` Previous Daily Note | `date` | Opens the nearest earlier daily note, from the one in the focused pane, else today. Creates nothing. |
 | `obsidian_daily_next` Next Daily Note | `date` | Same, later. Searches up to 10 years back and 1 year ahead. |
 | `obsidian_find` Find Note… | | Picks a note to open. Typed text opens the note with that name or path, else creates it. |
+| `obsidian_search` Search Notes… | `text` | Lists notes containing the text (any case, not a pattern) with their first matching line, and opens the pick. From `rex do`, returns the matches. |
 | `obsidian_save_output` Save Pane Output… | `title`, `folder` | Saves a terminal pane's recent output as a note, without opening it. Asks which folder. |
 | `obsidian_quickadd` QuickAdd… | `choice`, `value_<name>` | Runs a QuickAdd choice in Obsidian. Listed only when a vault has QuickAdd. See [QuickAdd and Templater](quickadd-templater.md). |
 | `obsidian_switch` Switch Vault… | `vault` | Sets the default vault. |

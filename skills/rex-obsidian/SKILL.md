@@ -20,6 +20,7 @@ prompt.
 | Create a note and open it | `rex do obsidian_new title="Project kickoff"`, plus `template=Meeting` for a template |
 | Open today's daily note | `rex do obsidian_today` |
 | Open the daily note before/after a date | `rex do obsidian_daily_prev date=2026-12-01` (or `obsidian_daily_next`) |
+| Find notes containing text | `rex do obsidian_search text="lease"` returns `{ matches = { path, line, text } }` |
 | Save a terminal pane's recent output as a note | `rex do obsidian_save_output title="Build log"` |
 | Run a QuickAdd choice in Obsidian | `rex do obsidian_quickadd choice="Capture Task" value_project=Rex` |
 | Set the default vault | `rex do obsidian_switch vault=<name>` |
