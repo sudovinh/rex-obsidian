@@ -63,6 +63,8 @@ local function nearest(run, start, dir)
   local edge = dates.add_days(now, dir < 0 and -M.BACK or M.AHEAD)
   local far = dates.add_days(now, dir < 0 and M.AHEAD + 1 or -M.BACK - 1)
   local stop = noon(edge)
+  -- Formats without a day map several days to one note; never reopen the start's own.
+  local own = note.daily_path(run, start)
   local t = start
   -- A start past the far edge begins there, so a far date= can't walk for ages.
   if (dir < 0 and noon(t) > noon(far)) or (dir > 0 and noon(t) < noon(far)) then
@@ -75,7 +77,7 @@ local function nearest(run, start, dir)
       return nil
     end
     local rel = note.daily_path(run, t)
-    if fs.exists(paths.join(run.vault.path, rel)) then
+    if rel ~= own and fs.exists(paths.join(run.vault.path, rel)) then
       return rel
     end
   end
