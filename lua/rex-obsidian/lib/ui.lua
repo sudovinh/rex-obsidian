@@ -59,6 +59,25 @@ local function new_pane(run, layout, ctx)
   return rex.session.new_layer({ bounds = run.opts.float, focus = true, layout = layout })
 end
 
+local MAX_LABEL = 128
+
+-- The note path, cut from the left to Rex's 128-character label limit.
+function M.label(rel)
+  local chars = select(2, rel:gsub("[^\128-\191]", ""))
+  if chars <= MAX_LABEL then
+    return rel
+  end
+  local i, kept = #rel + 1, 0
+  while kept < MAX_LABEL - 1 do
+    i = i - 1
+    if not rel:sub(i, i):match("[\128-\191]") then
+      kept = kept + 1
+    end
+  end
+  return "…" .. rel:sub(i)
+end
+
+-- Opens the note in a new pane labelled with its path; returns the pane's block id.
 function M.open(run, rel_path, ctx)
   local abs = paths.join(run.vault.path, rel_path)
   local layout = rex.layout.block({
@@ -72,7 +91,12 @@ function M.open(run, rel_path, ctx)
   local id = type(res.block_ids) == "table" and res.block_ids[1]
   if id then
     rex.session.focus_block({ block_id = id })
+    local ok, why = rex.session.set_block_label({ block_id = id, label = M.label(rel_path) })
+    if not ok then
+      rex.log("warn", "rex-obsidian: could not label the pane: " .. tostring(why))
+    end
   end
+  return id or nil
 end
 
 return M
