@@ -11,6 +11,9 @@ It edits your vault's Markdown files directly, so Obsidian doesn't need to be ru
 
 ## Install
 
+The plugin runs where your Rex server runs, usually your own computer, so the vault must
+be on that machine. macOS, Linux, and FreeBSD are supported.
+
 Paste this into your coding agent:
 
 ```text
@@ -20,26 +23,24 @@ https://raw.githubusercontent.com/sudovinh/rex-obsidian/main/AGENTS.md
 and follow it. Run rex config check. Then ask me before you reload my config.
 ```
 
-The plugin runs where your Rex server runs, usually your own computer, so the vault must
-be on that machine. macOS, Linux, and FreeBSD are supported.
-
-To install by hand, run the commands below. They use `~/.config/rex`, the default; your
-config directory is the folder of the path `rex config check` prints after `path:`.
+Or install it yourself in one line:
 
 ```sh
 curl -fsSL https://raw.githubusercontent.com/sudovinh/rex-obsidian/main/install.sh | sh
 ```
 
-This clones the latest release beside your `init.lua`, adds the setup block below, and
-reloads Rex. Run it again to update. To remove it, run the same line with `uninstall.sh`.
+This clones the latest release beside your `init.lua`, adds a setup block, checks the
+config, and reloads Rex. Run it again to update. To remove it, run the same line with
+`uninstall.sh`.
 
-Or install by hand:
+To install by hand, clone into your config directory: the folder of the path
+`rex config check` prints after `path:`, `~/.config/rex` by default.
 
 ```sh
 git clone https://github.com/sudovinh/rex-obsidian ~/.config/rex/rex-obsidian
 ```
 
-Add this to `~/.config/rex/init.lua`, then run `rex config reload`:
+Add this to `init.lua`, then run `rex config reload`:
 
 ```lua
 local ok, obsidian = pcall(require, "rex-obsidian")
