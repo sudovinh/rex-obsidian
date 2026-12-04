@@ -11,8 +11,20 @@ It edits your vault's Markdown files directly, so Obsidian doesn't need to be ru
 
 ## Install
 
+Paste this into your coding agent:
+
+```text
+Install rex-obsidian for me in Rex.
+Read the section "Install it for a user" in
+https://raw.githubusercontent.com/sudovinh/rex-obsidian/main/AGENTS.md
+and follow it. Run rex config check. Then ask me before you reload my config.
+```
+
 The plugin runs where your Rex server runs, usually your own computer, so the vault must
 be on that machine. macOS, Linux, and FreeBSD are supported.
+
+To install by hand, run the commands below. They use `~/.config/rex`, the default; your
+config directory is the folder of the path `rex config check` prints after `path:`.
 
 ```sh
 git clone https://github.com/sudovinh/rex-obsidian ~/.config/rex/rex-obsidian
@@ -31,7 +43,8 @@ end
 
 With [Amber](https://github.com/rawnly/amber), add
 `{ "sudovinh/rex-obsidian", version = "^0.1.0", opts = {} }` to your plugins instead.
-Actions missing after a reload? See [Install and setup](docs/setup.md#if-the-actions-dont-appear).
+Check it loaded with `rex actions | grep obsidian_`; it should list the actions.
+Nothing listed? See [Install and setup](docs/setup.md#if-the-actions-dont-appear).
 
 ## First run
 

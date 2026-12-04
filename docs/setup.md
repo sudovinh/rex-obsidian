@@ -6,6 +6,12 @@ The plugin runs on the machine running your Rex server, usually your own compute
 the vault must be on that machine. macOS, Linux, and FreeBSD servers are supported.
 Sessions on other Rex servers are not handled.
 
+The commands below use `~/.config/rex`, the default. Your config directory is the folder
+of the path `rex config check` prints after `path:` (it differs when `REX_CONFIG` or
+`XDG_CONFIG_HOME` is set).
+
+To have a coding agent install it, point it at [AGENTS.md](../AGENTS.md).
+
 ### With git
 
 Clone into your Rex config directory:
@@ -29,6 +35,15 @@ The `pcall` keeps the rest of `init.lua` loading if the plugin is missing, for e
 on a machine where you haven't cloned it yet. Any folder under the config directory
 works: for `~/.config/rex/plugins/rex-obsidian`, require `"plugins.rex-obsidian"`.
 Update with `git pull`.
+
+Check the actions loaded:
+
+```sh
+rex actions | grep obsidian_
+```
+
+It lists `obsidian_setup` and the other actions. Nothing listed? See
+[If the actions don't appear](#if-the-actions-dont-appear).
 
 ### With Amber
 

@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+- Install docs: a prompt to paste into a coding agent, `AGENTS.md` with install, update,
+  and uninstall steps, a check that the actions loaded, and how to find the config
+  directory.
+
 ## 0.1.6 - 2026-12-03
 
 - New Note and Save Pane Output ask for a folder; Capture and Capture Task ask for a
