@@ -27,6 +27,15 @@ To install by hand, run the commands below. They use `~/.config/rex`, the defaul
 config directory is the folder of the path `rex config check` prints after `path:`.
 
 ```sh
+curl -fsSL https://raw.githubusercontent.com/sudovinh/rex-obsidian/main/install.sh | sh
+```
+
+This clones the latest release beside your `init.lua`, adds the setup block below, and
+reloads Rex. Run it again to update. To remove it, run the same line with `uninstall.sh`.
+
+Or install by hand:
+
+```sh
 git clone https://github.com/sudovinh/rex-obsidian ~/.config/rex/rex-obsidian
 ```
 

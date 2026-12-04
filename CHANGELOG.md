@@ -5,6 +5,7 @@
 - Install docs: a prompt to paste into a coding agent, `AGENTS.md` with install, update,
   and uninstall steps, a check that the actions loaded, and how to find the config
   directory.
+- `install.sh` installs or updates the plugin in one line; `uninstall.sh` removes it.
 
 ## 0.1.6 - 2026-12-03
 

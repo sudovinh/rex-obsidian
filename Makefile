@@ -1,7 +1,10 @@
-.PHONY: test lint fmt check
+.PHONY: test test-install lint fmt check
 
 test:
 	busted
+
+test-install:
+	sh spec/install_test.sh
 
 lint:
 	luacheck .
@@ -10,4 +13,4 @@ lint:
 fmt:
 	stylua .
 
-check: lint test
+check: lint test test-install
