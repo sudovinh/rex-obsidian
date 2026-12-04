@@ -31,6 +31,8 @@ end
 
 With [Amber](https://github.com/rawnly/amber), add
 `{ "sudovinh/rex-obsidian", version = "^0.1.0", opts = {} }` to your plugins instead.
+With [lazy.rex](https://github.com/TaterDoge/lazy.rex), add
+`{ "sudovinh/rex-obsidian", opts = {} }` to your spec.
 Actions missing after a reload? See [Install and setup](docs/setup.md#if-the-actions-dont-appear).
 
 ## First run

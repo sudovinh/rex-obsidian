@@ -47,6 +47,22 @@ amber.setup({
 amber install sudovinh/rex-obsidian
 ```
 
+### With lazy.rex
+
+With [lazy.rex](https://github.com/TaterDoge/lazy.rex), add the plugin to your spec.
+lazy.rex clones it on the next config load and calls `setup(opts)`. Keep `opts` (even
+`{}`); without it, `setup` isn't called and no actions appear:
+
+```lua
+require("lazy").setup({
+  spec = {
+    { "sudovinh/rex-obsidian", opts = {} },
+  },
+})
+```
+
+lazy.rex has no version pinning; run **Lazy: Update Plugins** to pull the latest.
+
 ## Set Up
 
 **Obsidian: Set Up…** asks for:

@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Docs: install with lazy.rex.
+
 ## 0.1.6 - 2026-12-03
 
 - New Note and Save Pane Output ask for a folder; Capture and Capture Task ask for a
