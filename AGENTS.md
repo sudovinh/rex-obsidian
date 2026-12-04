@@ -1,7 +1,9 @@
 # AGENTS.md
 
-Working on the plugin itself? See [docs/development.md](docs/development.md). The rest
-of this file is for installing it for a user.
+Working on the plugin itself? Follow [docs/development.md](docs/development.md) and run
+`make check`. Don't run `install.sh`, `uninstall.sh`, or `rex config reload` against the
+user's real config; the tests use throwaway folders. The rest of this file is for
+installing the plugin for a user.
 
 ## Install it for a user
 
@@ -29,3 +31,5 @@ Run the same installer line again, then ask before `rex config reload`.
 `curl -fsSL https://raw.githubusercontent.com/sudovinh/rex-obsidian/main/uninstall.sh | sh -s -- --yes --no-reload`,
 then ask before `rex config reload`. `--yes` keeps `rex-obsidian.json` (saved vaults and
 editor, beside `init.lua`); pass `--purge` instead only if the user asks to delete it.
+
+If you linked `skills/rex-obsidian` into your skills folder, remove that link too.

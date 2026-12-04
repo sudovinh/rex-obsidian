@@ -7,6 +7,10 @@
 # --yes keeps it, --purge deletes it. Never touches your vault.
 set -eu
 
+# The whole script is one function called on the last line, so a download cut short by
+# curl | sh runs nothing.
+main() {
+
 BEGIN_MARK='-- rex-obsidian:begin'
 END_MARK='-- rex-obsidian:end'
 YES=0
@@ -148,3 +152,6 @@ else
   say "Run 'rex config reload' to apply it."
 fi
 say "Done. Your vault was not touched."
+}
+
+main "$@"

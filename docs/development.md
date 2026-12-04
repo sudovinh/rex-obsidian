@@ -28,8 +28,9 @@ Use a copy of a vault, not your real one.
 The code lives in `lua/rex-obsidian/`, the layout Amber loads. The root `init.lua` only
 adds `lua/` to `package.path` for plain clones.
 
-To release, set `M.version` in `lua/rex-obsidian/init.lua`, add its `CHANGELOG.md`
-section, then push a `vX.Y.Z` tag. CI checks the two match and publishes the release.
+To release, set `M.version` in `lua/rex-obsidian/init.lua`, rename `## Unreleased` in
+`CHANGELOG.md` to `## X.Y.Z - <date>`, then push a `vX.Y.Z` tag. CI checks the two
+match and publishes the release.
 Also set `version` in `.claude-plugin/plugin.json`; Claude Code only offers the agent
 skill update when that number changes.
 

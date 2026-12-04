@@ -57,6 +57,13 @@ expect "re-run says updating" grep -q '^Updating' "$TMP/out"
 expect "clone moved to the new tag" [ "$(git -C "$TMP/a/rex-obsidian" describe --tags --exact-match 2>/dev/null)" = v0.0.2 ]
 expect "still one block" [ "$(blocks "$REX_CONFIG")" = 1 ]
 
+# A release candidate is not a release.
+echo '-- rc' >>"$R/init.lua"
+g commit --quiet -am rc
+g tag v0.0.3-rc1
+expect "re-run with a release candidate" install || show
+expect "release candidate skipped" [ "$(git -C "$TMP/a/rex-obsidian" describe --tags --exact-match 2>/dev/null)" = v0.0.2 ]
+
 # Local changes in the clone stop an update.
 echo x >>"$TMP/a/rex-obsidian/init.lua"
 expect "refuses a clone with local changes" sh -c '! $SH "$1/install.sh" --yes --no-reload </dev/null >/dev/null 2>&1' _ "$ROOT"

@@ -6,6 +6,10 @@
 # config, and reloads Rex. Run it again to update. uninstall.sh takes it back out.
 set -eu
 
+# The whole script is one function called on the last line, so a download cut short by
+# curl | sh runs nothing.
+main() {
+
 REPO=${REX_OBSIDIAN_REPO:-https://github.com/sudovinh/rex-obsidian}
 BEGIN_MARK='-- rex-obsidian:begin'
 END_MARK='-- rex-obsidian:end'
@@ -97,7 +101,7 @@ HAS_BLOCK=0
 [ -f "$INIT" ] && grep -qF -e "$BEGIN_MARK" "$INIT" && HAS_BLOCK=1
 if [ -n "$HAND" ]; then
   case $HAND in
-    *sudovinh/rex-obsidian*) die "init.lua loads rex-obsidian with Amber; update it with Amber instead" ;;
+    *sudovinh/rex-obsidian*) die "init.lua loads rex-obsidian with a plugin manager (Amber or lazy.rex); update it there instead" ;;
   esac
   if ! printf '%s\n' "$HAND" | grep -qE "[\"']rex-obsidian[\"']"; then
     say "init.lua already loads rex-obsidian from another folder:"
@@ -108,8 +112,9 @@ fi
 
 # Pick the newest release tag. Releases are what Amber and the changelog track; main can
 # hold unreleased work.
-latest_tag() {
-  git -C "$DEST" tag -l 'v*' --sort=-v:refname | head -n 1
+# Release candidates (v1.2.0-rc1) are skipped.
+latest_tag() { # DIR
+  git -C "$1" tag -l 'v*' --sort=-v:refname | grep -v -- - | head -n 1 || true
 }
 
 OLD_HEAD=
@@ -128,7 +133,7 @@ if [ -d "$DEST/.git" ]; then
     # A hand-made clone on a branch keeps following it.
     git -C "$DEST" pull --quiet --ff-only
   else
-    tag=$(latest_tag)
+    tag=$(latest_tag "$DEST")
     [ -n "$tag" ] || die "no release tags found in $REPO"
     git -C "$DEST" -c advice.detachedHead=false checkout --quiet "$tag"
   fi
@@ -137,12 +142,20 @@ elif [ -e "$DEST" ]; then
 else
   mkdir -p "$CONFIG_DIR"
   say "Cloning $REPO into $DEST"
-  git clone --quiet "$REPO" "$DEST"
-  CLONED=1
-  tag=$(latest_tag)
+  # Clone and check out the release beside DEST, then move it into place, so an
+  # interrupted run never leaves a clone on main that later runs would keep following.
+  tmp=$DEST.installing.$$
+  rm -rf "$tmp"
+  git clone --quiet "$REPO" "$tmp" || {
+    rm -rf "$tmp"
+    die "could not clone $REPO"
+  }
+  tag=$(latest_tag "$tmp")
   if [ -n "$tag" ]; then
-    git -C "$DEST" -c advice.detachedHead=false checkout --quiet "$tag"
+    git -C "$tmp" -c advice.detachedHead=false checkout --quiet "$tag"
   fi
+  mv "$tmp" "$DEST"
+  CLONED=1
 fi
 say "rex-obsidian at $(git -C "$DEST" describe --tags --always)"
 
@@ -205,3 +218,6 @@ else
 fi
 
 say "Done. Next: run 'Obsidian: Set Up…' from the Rex palette."
+}
+
+main "$@"

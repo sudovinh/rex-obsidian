@@ -28,7 +28,7 @@ The script needs `git`. It:
   rex-obsidian clone.
 - Backs up `init.lua` to `init.lua.bak.<time>`, then appends the setup block between
   `-- rex-obsidian:begin` and `-- rex-obsidian:end`. It skips this if `init.lua` already
-  requires `rex-obsidian`, and stops if it loads the plugin from another folder or Amber.
+  requires `rex-obsidian`, and stops if it loads the plugin from another folder, Amber, or lazy.rex.
 - Runs `rex config check` and confirms the plugin's actions loaded. On failure it restores
   `init.lua` and the clone and exits non-zero. Otherwise it runs `rex config reload`.
 
