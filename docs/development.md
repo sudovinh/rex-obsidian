@@ -3,9 +3,12 @@
 Needs Lua 5.1, busted, luacheck, dkjson, and stylua.
 
 ```sh
-make check   # luacheck, stylua --check, busted
+make check   # luacheck, stylua --check, busted, install script tests
 make fmt     # stylua
 ```
+
+`make test-install` runs `install.sh` and `uninstall.sh` against temp folders, cloning
+from a local copy. It never reloads Rex or touches your config.
 
 To try actions without reloading Rex, write a script that loads this checkout and run
 one action from it:

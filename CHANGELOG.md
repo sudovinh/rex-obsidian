@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- `install.sh` installs or updates the plugin in one line; `uninstall.sh` removes it.
+
 ## 0.1.6 - 2026-12-03
 
 - New Note and Save Pane Output ask for a folder; Capture and Capture Task ask for a
