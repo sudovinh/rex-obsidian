@@ -14,11 +14,33 @@ It edits your vault's Markdown files directly, so Obsidian doesn't need to be ru
 The plugin runs where your Rex server runs, usually your own computer, so the vault must
 be on that machine. macOS, Linux, and FreeBSD are supported.
 
+Paste this into your coding agent:
+
+```text
+Install rex-obsidian for me in Rex.
+Read the section "Install it for a user" in
+https://raw.githubusercontent.com/sudovinh/rex-obsidian/main/AGENTS.md
+and follow it. Run rex config check. Then ask me before you reload my config.
+```
+
+Or install it yourself in one line:
+
+```sh
+curl -fsSL https://raw.githubusercontent.com/sudovinh/rex-obsidian/main/install.sh | sh
+```
+
+This clones the latest release beside your `init.lua`, adds a setup block, checks the
+config, and reloads Rex. Run it again to update. To remove it, run the same line with
+`uninstall.sh`.
+
+To install by hand, clone into your config directory: the folder of the path
+`rex config check` prints after `path:`, `~/.config/rex` by default.
+
 ```sh
 git clone https://github.com/sudovinh/rex-obsidian ~/.config/rex/rex-obsidian
 ```
 
-Add this to `~/.config/rex/init.lua`, then run `rex config reload`:
+Add this to `init.lua`, then run `rex config reload`:
 
 ```lua
 local ok, obsidian = pcall(require, "rex-obsidian")
@@ -31,7 +53,10 @@ end
 
 With [Amber](https://github.com/rawnly/amber), add
 `{ "sudovinh/rex-obsidian", version = "^0.1.0", opts = {} }` to your plugins instead.
-Actions missing after a reload? See [Install and setup](docs/setup.md#if-the-actions-dont-appear).
+With [lazy.rex](https://github.com/TaterDoge/lazy.rex), add
+`{ "sudovinh/rex-obsidian", opts = {} }` to your spec.
+Check it loaded with `rex actions | grep obsidian_`; it should list the actions.
+Nothing listed? See [Install and setup](docs/setup.md#if-the-actions-dont-appear).
 
 ## First run
 
@@ -78,7 +103,11 @@ also run from the command line, such as `rex do obsidian_capture text="call Sam"
 - [QuickAdd and Templater](docs/quickadd-templater.md): running choices and templates.
 - [Development](docs/development.md): tests, trying changes, and releasing.
 - [Agent skill](skills/rex-obsidian/SKILL.md): lets coding agents such as Claude Code
-  capture and create notes. Link the folder into your agent's skills folder.
+  capture and create notes. In Claude Code, install it with
+  `/plugin install rex-obsidian --marketplace sudovinh/rex-obsidian` (older versions:
+  `/plugin marketplace add sudovinh/rex-obsidian`, then
+  `/plugin install rex-obsidian@rex-obsidian`). For other agents,
+  link the folder into the agent's skills folder.
 
 ## Limitations
 

@@ -6,6 +6,47 @@ The plugin runs on the machine running your Rex server, usually your own compute
 the vault must be on that machine. macOS, Linux, and FreeBSD servers are supported.
 Sessions on other Rex servers are not handled.
 
+The commands below use `~/.config/rex`, the default. Your config directory is the folder
+of the path `rex config check` prints after `path:` (it differs when `REX_CONFIG` or
+`XDG_CONFIG_HOME` is set).
+
+To have a coding agent install it, point it at [AGENTS.md](../AGENTS.md).
+
+### One line
+
+```sh
+curl -fsSL https://raw.githubusercontent.com/sudovinh/rex-obsidian/main/install.sh | sh
+```
+
+The script needs `git`. It:
+
+- Finds `init.lua` from `rex config check` (else `$REX_CONFIG`, `$XDG_CONFIG_HOME/rex`,
+  `~/.config/rex`) and stops if it already has errors.
+- Clones the latest release tag into `rex-obsidian/` beside `init.lua`. If that folder
+  is already a clone, it updates it: a detached clone moves to the newest tag, a clone on
+  a branch gets `git pull --ff-only`. It stops on local changes or a folder that isn't a
+  rex-obsidian clone.
+- Backs up `init.lua` to `init.lua.bak.<time>`, then appends the setup block between
+  `-- rex-obsidian:begin` and `-- rex-obsidian:end`. It skips this if `init.lua` already
+  requires `rex-obsidian`, and stops if it loads the plugin from another folder, Amber, or lazy.rex.
+- Runs `rex config check` and confirms the plugin's actions loaded. On failure it restores
+  `init.lua` and the clone and exits non-zero. Otherwise it runs `rex config reload`.
+
+Pass options after `sh -s --`, e.g. `... | sh -s -- --no-reload`. `--yes` skips the
+question; with no terminal it assumes yes.
+
+To remove it:
+
+```sh
+curl -fsSL https://raw.githubusercontent.com/sudovinh/rex-obsidian/main/uninstall.sh | sh
+```
+
+It removes the marked block (backing up `init.lua` first) and the clone, then checks
+and reloads. It asks before deleting `rex-obsidian.json` (saved vaults and editor);
+`--yes` keeps it, `--purge` deletes it. It stops, changing nothing, if `init.lua` loads
+the plugin outside the marked block, the markers are damaged, or the config still needs
+the clone. It never touches your vault.
+
 ### With git
 
 Clone into your Rex config directory:
@@ -30,6 +71,15 @@ on a machine where you haven't cloned it yet. Any folder under the config direct
 works: for `~/.config/rex/plugins/rex-obsidian`, require `"plugins.rex-obsidian"`.
 Update with `git pull`.
 
+Check the actions loaded:
+
+```sh
+rex actions | grep obsidian_
+```
+
+It lists `obsidian_setup` and the other actions. Nothing listed? See
+[If the actions don't appear](#if-the-actions-dont-appear).
+
 ### With Amber
 
 With [Amber](https://github.com/rawnly/amber), add the plugin to your spec and install
@@ -46,6 +96,22 @@ amber.setup({
 ```sh
 amber install sudovinh/rex-obsidian
 ```
+
+### With lazy.rex
+
+With [lazy.rex](https://github.com/TaterDoge/lazy.rex), add the plugin to your spec.
+lazy.rex clones it on the next config load and calls `setup(opts)`. Keep `opts` (even
+`{}`); without it, `setup` isn't called and no actions appear:
+
+```lua
+require("lazy").setup({
+  spec = {
+    { "sudovinh/rex-obsidian", opts = {} },
+  },
+})
+```
+
+lazy.rex has no version pinning; run **Lazy: Update Plugins** to pull the latest.
 
 ## Set Up
 

@@ -34,5 +34,19 @@ jobs:
       - name: Lint
         run: luacheck .
 
+      - name: Claude Code plugin version matches M.version
+        run: |
+          want=$(sed -n 's/^M.version = "\(.*\)"$/\1/p' lua/rex-obsidian/init.lua)
+          got=$(sed -n 's/.*"version": *"\([^"]*\)".*/\1/p' .claude-plugin/plugin.json)
+          if [ "$want" != "$got" ]; then
+            echo ".claude-plugin/plugin.json version $got does not match M.version $want" >&2
+            exit 1
+          fi
+
       - name: Test
         run: busted
+
+      - name: Install scripts
+        run: |
+          shellcheck -S warning install.sh uninstall.sh spec/install_test.sh
+          sh spec/install_test.sh
