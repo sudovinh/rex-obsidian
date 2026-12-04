@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.1.7 - 2026-12-03
 
 - Install docs: a prompt to paste into a coding agent, `AGENTS.md` with install, update,
   and uninstall steps, a check that the actions loaded, and how to find the config

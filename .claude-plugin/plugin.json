@@ -1,6 +1,6 @@
 {
   "name": "rex-obsidian",
-  "version": "0.1.6",
+  "version": "0.1.7",
   "description": "Agent skill for the rex-obsidian Rex plugin: capture notes and tasks, create and open notes, and save terminal output into an Obsidian vault.",
   "author": {
     "name": "Vinh Nguyen"
