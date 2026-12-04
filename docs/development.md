@@ -30,6 +30,8 @@ adds `lua/` to `package.path` for plain clones.
 
 To release, set `M.version` in `lua/rex-obsidian/init.lua`, add its `CHANGELOG.md`
 section, then push a `vX.Y.Z` tag. CI checks the two match and publishes the release.
+Also set `version` in `.claude-plugin/plugin.json`; Claude Code only offers the agent
+skill update when that number changes.
 
 Not yet checked in a running Rex: that the palette passes the pane it was opened from to
 Save Pane Output.

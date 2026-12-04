@@ -6,6 +6,8 @@
   and uninstall steps, a check that the actions loaded, and how to find the config
   directory.
 - `install.sh` installs or updates the plugin in one line; `uninstall.sh` removes it.
+- The agent skill installs as a Claude Code plugin:
+  `/plugin install rex-obsidian --marketplace sudovinh/rex-obsidian`.
 
 ## 0.1.6 - 2026-12-03
 

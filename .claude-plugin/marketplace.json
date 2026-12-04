@@ -1,0 +1,13 @@
+{
+  "name": "rex-obsidian",
+  "description": "rex-obsidian: edit an Obsidian vault from the Rex terminal.",
+  "owner": {
+    "name": "Vinh Nguyen"
+  },
+  "plugins": [
+    {
+      "name": "rex-obsidian",
+      "source": "./"
+    }
+  ]
+}
