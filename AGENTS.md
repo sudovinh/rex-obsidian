@@ -9,7 +9,7 @@ of this file is for installing it for a user.
    `curl -fsSL https://raw.githubusercontent.com/sudovinh/rex-obsidian/main/install.sh | sh -s -- --yes --no-reload`
    It finds the config from `rex config check`, clones the latest release beside
    `init.lua`, adds a marked setup block, and runs `rex config check`, undoing its changes
-   if the check fails. If it stops with an error, report it to the user.
+   if the check fails or the plugin's actions don't load. If it stops with an error, report it to the user.
 2. Ask the user before running `rex config reload`.
 3. Check the actions loaded: `rex actions | grep obsidian_` lists `obsidian_setup` and
    the others. If nothing prints, follow

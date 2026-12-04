@@ -38,7 +38,7 @@ die() {
 # ask QUESTION: no unless the user answers yes. --yes or no terminal means no.
 ask_no() {
   [ "$YES" = 1 ] && return 1
-  if ! { : </dev/tty; } 2>/dev/null; then return 1; fi
+  if ! (exec </dev/tty) 2>/dev/null; then return 1; fi
   printf '%s [y/N] ' "$1" >/dev/tty
   read -r reply </dev/tty || reply=
   case $reply in [Yy]*) return 0 ;; *) return 1 ;; esac
@@ -90,7 +90,13 @@ fi
 
 BACKUP=
 if [ -f "$INIT" ] && grep -qF -e "$BEGIN_MARK" "$INIT"; then
-  grep -qF -e "$END_MARK" "$INIT" || die "init.lua has '$BEGIN_MARK' but no '$END_MARK'; fix it by hand"
+  # Exactly one begin and one end, both at the start of a line, begin first. Anything else
+  # would make the rewrite below drop the wrong lines.
+  awk -v b="$BEGIN_MARK" -v e="$END_MARK" '
+    index($0, b) == 1 { nb++; if (ne) bad = 1 }
+    index($0, e) == 1 { ne++; if (!nb) bad = 1 }
+    END { exit !(nb == 1 && ne == 1 && !bad) }
+  ' "$INIT" || die "init.lua's '$BEGIN_MARK' / '$END_MARK' lines are missing, repeated, or out of order; remove the block by hand"
   BACKUP=$INIT.bak.$(date +%Y%m%d%H%M%S)
   cp -p "$INIT" "$BACKUP"
   say "Backed up init.lua to $BACKUP"
@@ -110,7 +116,16 @@ else
 fi
 
 if [ -f "$DEST/lua/rex-obsidian/init.lua" ]; then
-  rm -rf "$DEST"
+  # Something else may still load the plugin (another Lua file). Check without the clone
+  # before deleting it.
+  ASIDE=$DEST.removing.$$
+  mv "$DEST" "$ASIDE"
+  if ! check_config; then
+    mv "$ASIDE" "$DEST"
+    [ -z "$BACKUP" ] || cp -p "$BACKUP" "$INIT"
+    die "the config still loads rex-obsidian without $DEST; restored it and init.lua, nothing removed"
+  fi
+  rm -rf "$ASIDE"
   say "Deleted $DEST"
 elif [ -e "$DEST" ]; then
   say "$DEST doesn't look like rex-obsidian; left it alone"

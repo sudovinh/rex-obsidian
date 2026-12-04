@@ -36,7 +36,7 @@ die() {
 # ask QUESTION: yes unless the user answers no. --yes or no terminal means yes.
 ask() {
   [ "$YES" = 1 ] && return 0
-  if ! { : </dev/tty; } 2>/dev/null; then return 0; fi
+  if ! (exec </dev/tty) 2>/dev/null; then return 0; fi
   printf '%s [Y/n] ' "$1" >/dev/tty
   read -r reply </dev/tty || reply=
   case $reply in [Nn]*) return 1 ;; *) return 0 ;; esac
@@ -64,6 +64,13 @@ DEST=$CONFIG_DIR/rex-obsidian
 check_config() {
   [ "$HAVE_REX" = 1 ] || return 0
   rex config check "$INIT" >/dev/null 2>&1
+}
+
+# The setup block wraps require in pcall, so a plugin that fails to load still passes
+# check_config. Confirm its actions are registered.
+plugin_loaded() {
+  [ "$HAVE_REX" = 1 ] || return 0
+  rex config check "$INIT" --json 2>/dev/null | grep -q '"obsidian_setup"'
 }
 
 # Lines outside our block that load the plugin, ignoring comments.
@@ -141,6 +148,7 @@ say "rex-obsidian at $(git -C "$DEST" describe --tags --always)"
 
 BACKUP=
 CREATED=0
+LOADS=1
 if [ "$HAS_BLOCK" = 1 ] || [ -n "$HAND" ]; then
   say "init.lua already loads rex-obsidian; leaving it as is"
 elif ask "Add rex-obsidian to $INIT?"; then
@@ -167,10 +175,11 @@ $END_MARK
 EOF
   say "Added the setup block to $INIT"
 else
+  LOADS=0
   say "Skipped init.lua. Add the setup block from the README by hand."
 fi
 
-if ! check_config; then
+if ! check_config || { [ "$LOADS" = 1 ] && ! plugin_loaded; }; then
   rex config check "$INIT" >&2 || true
   if [ -n "$BACKUP" ]; then
     cp -p "$BACKUP" "$INIT"
@@ -184,7 +193,7 @@ if ! check_config; then
     git -C "$DEST" reset --quiet --hard "$OLD_HEAD"
     say "Put $DEST back at $OLD_HEAD" >&2
   fi
-  die "rex config check failed after installing; nothing was kept"
+  die "rex config check failed or rex-obsidian did not load after installing; nothing was kept"
 fi
 
 if [ "$HAVE_REX" = 0 ]; then

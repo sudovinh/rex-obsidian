@@ -152,6 +152,61 @@ expect "fails when the check fails" sh -c '! PATH="$2:$PATH" $SH "$1/install.sh"
 expect "init.lua restored" cmp -s "$REX_CONFIG" "$TMP/h/before"
 expect "fresh clone removed" [ ! -e "$TMP/h/rex-obsidian" ]
 
+# No terminal and no --yes: install assumes yes instead of exiting. dash used to exit
+# silently here (CI's sh is dash). setsid drops the controlling terminal.
+export REX_CONFIG="$TMP/i/init.lua"
+notty() { python3 -c 'import os, sys; os.setsid(); os.execvp(sys.argv[1], sys.argv[1:])' "$@"; }
+expect "install with no terminal" notty "$SH" "$ROOT/install.sh" --no-reload </dev/null >"$TMP/out" 2>&1 || show
+expect "no terminal still adds the block" [ "$(blocks "$REX_CONFIG")" = 1 ]
+expect "uninstall with no terminal" notty "$SH" "$ROOT/uninstall.sh" --no-reload </dev/null >"$TMP/out" 2>&1 || show
+expect "no terminal removes the block" [ "$(blocks "$REX_CONFIG")" = 0 ]
+
+# The config parses but the plugin's actions never register (a broken release, hidden by
+# the pcall): roll back. Stub rex passes the check and reports no actions.
+export REX_CONFIG="$TMP/j/init.lua"
+mkdir -p "$TMP/j/bin"
+cat >"$TMP/j/bin/rex" <<'STUB'
+#!/bin/sh
+[ "$1 $2" = "config check" ] || exit 0
+case " $* " in *" --json "*) echo '{"actions":[]}' ;; *) echo "path: $REX_CONFIG" ;; esac
+STUB
+chmod +x "$TMP/j/bin/rex"
+expect "fails when the plugin doesn't load" sh -c '! PATH="$2:$PATH" $SH "$1/install.sh" --yes --no-reload </dev/null >/dev/null 2>&1' _ "$ROOT" "$TMP/j/bin"
+expect "created init.lua removed" [ ! -e "$REX_CONFIG" ]
+expect "fresh clone removed" [ ! -e "$TMP/j/rex-obsidian" ]
+
+# Uninstall with a missing or out-of-place end marker leaves init.lua alone.
+export REX_CONFIG="$TMP/k/init.lua"
+mkdir -p "$TMP/k/rex-obsidian/lua/rex-obsidian"
+touch "$TMP/k/rex-obsidian/lua/rex-obsidian/init.lua"
+cat >"$REX_CONFIG" <<'LUA'
+rex.log("info", "top") -- see -- rex-obsidian:end
+-- rex-obsidian:begin
+do end
+  -- rex-obsidian:end
+rex.bind("cmd+shift+9", "obsidian_today")
+LUA
+cp "$REX_CONFIG" "$TMP/k/before"
+expect "uninstall refuses bad markers" sh -c '! $SH "$1/uninstall.sh" --yes --no-reload </dev/null >/dev/null 2>&1' _ "$ROOT"
+expect "init.lua untouched" cmp -s "$REX_CONFIG" "$TMP/k/before"
+expect "clone kept" [ -d "$TMP/k/rex-obsidian" ]
+
+# Uninstall keeps the clone when the config still needs it (loaded from another file).
+# Stub rex fails the check once the clone is gone.
+export REX_CONFIG="$TMP/l/init.lua"
+mkdir -p "$TMP/l/bin" "$TMP/l/rex-obsidian/lua/rex-obsidian"
+touch "$TMP/l/rex-obsidian/lua/rex-obsidian/init.lua"
+printf 'require("my.plugins")\n' >"$REX_CONFIG"
+cat >"$TMP/l/bin/rex" <<'STUB'
+#!/bin/sh
+[ "$1 $2" = "config check" ] || exit 0
+echo "path: $REX_CONFIG"
+[ -d "$(dirname "$REX_CONFIG")/rex-obsidian" ]
+STUB
+chmod +x "$TMP/l/bin/rex"
+expect "uninstall refuses when the config still needs the clone" sh -c '! PATH="$2:$PATH" $SH "$1/uninstall.sh" --yes --no-reload </dev/null >/dev/null 2>&1' _ "$ROOT" "$TMP/l/bin"
+expect "clone put back" [ -f "$TMP/l/rex-obsidian/lua/rex-obsidian/init.lua" ]
+
 [ "$FAILS" = 0 ] || {
   echo "$FAILS failed"
   exit 1
