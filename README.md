@@ -78,7 +78,11 @@ also run from the command line, such as `rex do obsidian_capture text="call Sam"
 - [QuickAdd and Templater](docs/quickadd-templater.md): running choices and templates.
 - [Development](docs/development.md): tests, trying changes, and releasing.
 - [Agent skill](skills/rex-obsidian/SKILL.md): lets coding agents such as Claude Code
-  capture and create notes. Link the folder into your agent's skills folder.
+  capture and create notes. In Claude Code, install it with
+  `/plugin install rex-obsidian --marketplace sudovinh/rex-obsidian` (older versions:
+  `/plugin marketplace add sudovinh/rex-obsidian`, then
+  `/plugin install rex-obsidian@rex-obsidian`). For other agents,
+  link the folder into the agent's skills folder.
 
 ## Limitations
 
