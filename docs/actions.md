@@ -11,7 +11,9 @@ All actions are in the palette under the Obsidian category.
 | `obsidian_daily_prev` Previous Daily Note | `date` | Opens the nearest earlier daily note, from the one in the focused pane, else today. Creates nothing. |
 | `obsidian_daily_next` Next Daily Note | `date` | Same, later. Searches up to 10 years back and 1 year ahead. |
 | `obsidian_find` Find Note… | | Picks a note to open. Typed text opens the note with that name or path, else creates it. |
-| `obsidian_search` Search Notes… | `text` | Lists notes containing the text (any case, not a pattern) with their first matching line, and opens the pick. From `rex do`, returns the matches. |
+| `obsidian_search` Search Notes… | `text` | Lists notes containing the text (any case, not a pattern) with their first matching line, and opens the pick. From `rex do`, returns the matches: up to 2000 (and 1 MB), with `total` giving the full count. |
+| `obsidian_tasks` Open Tasks… | `text` | Lists open tasks (`- [ ]`) across the vault, newest note first, and opens the pick at its line. `text` filters (any case). From `rex do`, returns the tasks. |
+| `obsidian_task_done` Complete Task… | `path`, `line`, `text` | Marks an open task done (`[x]`). Asks which task; from `rex do`, pass `path` and `line`, and `text` to make sure it is still the same task. |
 | `obsidian_save_output` Save Pane Output… | `title`, `folder` | Saves a terminal pane's recent output as a note, without opening it. Asks which folder. |
 | `obsidian_quickadd` QuickAdd… | `choice`, `value_<name>` | Runs a QuickAdd choice in Obsidian. Listed only when a vault has QuickAdd. See [QuickAdd and Templater](quickadd-templater.md). |
 | `obsidian_switch` Switch Vault… | `vault` | Sets the default vault. |
@@ -62,6 +64,15 @@ rex do obsidian_capture --args '{"text":"1.10"}'
   folder, and Obsidian's Excluded files (regex filters are skipped). Large vaults show the
   most recent notes that fit, a few hundred; typing the exact name or path of any note
   still opens it.
+- Open Tasks counts lines like `- [ ] text`, `* [ ]`, `+ [ ]`, or `1. [ ]`, indented or
+  not. Other states such as `[/]`, and tasks in quotes or callouts (`> - [ ]`), are
+  skipped. It skips the same folders as Find, but not code blocks, so a task inside a
+  fence is listed and can be completed. Large vaults show the newest tasks that fit;
+  from `rex do`, up to 2000 (and 1 MB), with `total` giving the full count. Notes open at the
+  task's line in vi, vim, nvim, nano, kak, micro, and emacs; other editors open the note
+  at the top.
+- Complete Task changes only `[ ]` to `[x]` on that line. It refuses when the line is no
+  longer an open task, or, with `text=` (the palette always checks), a different one.
 - Save Pane Output uses the pane the action ran from if it is a terminal, else the
   focused pane. It saves the last `save_output.lines` lines (default 200), with the
   pane's directory when the shell reports it. The text is saved as-is, so check it for
