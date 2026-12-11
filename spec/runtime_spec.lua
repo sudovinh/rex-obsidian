@@ -229,6 +229,31 @@ describe("ui.open", function()
     }, fake.calls[1].args.layout.options)
   end)
 
+  it("passes the line to $EDITOR only for editors that take +LINE", function()
+    fake = helper.fake_rex()
+    ui.open(run_with({ editor = { "$EDITOR" } }), "Note.md", {}, 7)
+    local cmd = fake.calls[1].args.layout.options.command
+    assert.same({ "_", "/v/Note.md", "7" }, { cmd[4], cmd[5], cmd[6] })
+    -- Run the script with stand-in editors that print their arguments.
+    local dir = helper.tmpdir()
+    for _, name in ipairs({ "nvim", "hx" }) do
+      helper.write(dir .. "/" .. name, '#!/bin/sh\necho "$@"\n')
+      os.execute("chmod +x '" .. dir .. "/" .. name .. "'")
+    end
+    local function run(editor)
+      local q = "'" .. cmd[3]:gsub("'", "'\\''") .. "'"
+      local h =
+        io.popen("EDITOR='" .. dir .. "/" .. editor .. "' VISUAL= sh -c " .. q .. " _ f.md 7")
+      local out = h:read("*l")
+      h:close()
+      return out
+    end
+    assert.equal("+7 f.md", run("nvim"))
+    assert.equal("+7 f.md", run("nvim -u NONE"):gsub("^%-u NONE ", ""))
+    assert.equal("f.md", run("hx"))
+    assert.equal("-- f.md", run("nvim --"))
+  end)
+
   it("uses the configured editor", function()
     fake = helper.fake_rex()
     ui.open(run_with({ editor = { "nvim" } }), "Note.md", {})

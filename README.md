@@ -89,6 +89,8 @@ rex.bind("cmd+shift+f", "obsidian_find")
 | Previous / Next Daily Note | Opens the nearest earlier or later daily note. |
 | Find Note… | Opens any note; typing a new name creates it. |
 | Search Notes… | Finds notes containing some text and opens the one you pick. |
+| Open Tasks… | Lists open `- [ ]` tasks across the vault and opens the pick at its line. |
+| Complete Task… | Marks an open task done (`[x]`). |
 | Save Pane Output… | Saves a terminal pane's recent output as a note in a folder you pick. |
 | QuickAdd… | Runs a QuickAdd choice in Obsidian (needs Obsidian). |
 

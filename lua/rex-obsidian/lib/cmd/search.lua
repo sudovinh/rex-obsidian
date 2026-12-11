@@ -2,6 +2,7 @@
 local find = require("rex-obsidian.lib.cmd.find")
 local findlist = require("rex-obsidian.lib.findlist")
 local fs = require("rex-obsidian.lib.fs")
+local paths = require("rex-obsidian.lib.paths")
 local runtime = require("rex-obsidian.lib.runtime")
 local ui = require("rex-obsidian.lib.ui")
 
@@ -10,11 +11,11 @@ local M = {}
 local TITLE = "Obsidian: Search Notes"
 local MAX_BYTES = 60 * 1024
 local MAX_LINE = 200
+local MAX_OUTPUT = 1024 * 1024
 
--- Matches as { rel, line, text, mtime }, newest first.
-local function matches(run, text)
-  local prune = findlist.prune_list(run.settings)
-  local res, err = fs.exec(findlist.grep_argv(run.vault.path, prune, text), find.TIMEOUT)
+-- Runs a grep argv from findlist; matches as { rel, line, text, mtime }, newest first.
+function M.matches(run, argv)
+  local res, err = fs.exec(argv, find.TIMEOUT)
   if not res then
     error(err, 0)
   end
@@ -37,7 +38,10 @@ local function matches(run, text)
     if a.mtime ~= b.mtime then
       return a.mtime > b.mtime
     end
-    return a.rel < b.rel
+    if a.rel ~= b.rel then
+      return a.rel < b.rel
+    end
+    return a.line < b.line
   end)
   return found
 end
@@ -46,22 +50,49 @@ local function trim(s)
   return (s:gsub("^%s+", ""):gsub("%s+$", ""))
 end
 
-local function to_item(m, id)
-  local line = trim(m.text)
-  if #line > MAX_LINE then
-    line = line:sub(1, MAX_LINE):gsub("[\192-\255][\128-\191]*$", "") .. "…"
+-- s trimmed and cut to MAX_LINE bytes on a character boundary.
+function M.shorten(s)
+  s = trim(s)
+  if #s > MAX_LINE then
+    s = s:sub(1, MAX_LINE):gsub("[\192-\255][\128-\191]*$", "") .. "…"
   end
-  return {
-    id = id,
-    title = (m.rel:match("[^/]*$"):gsub("%.md$", "")),
-    subtitle = line,
-    icon = "document",
-  }
+  return s
+end
+
+local function to_item(m, id)
+  return { id = id, title = paths.stem(m.rel), subtitle = M.shorten(m.text), icon = "document" }
+end
+
+-- Picker items for found, made by to_item(m, id), within the item and size caps.
+function M.items(found, make)
+  local items, bytes = {}, 0
+  for _, m in ipairs(found) do
+    local item = make(m, tostring(#items + 1))
+    bytes = bytes + #rex.json.encode(item) + 1
+    if #items >= find.MAX_ITEMS or bytes > MAX_BYTES then
+      break
+    end
+    items[#items + 1] = item
+  end
+  return items
+end
+
+-- found as { path, line, text } for rex do, within the item cap and MAX_OUTPUT bytes.
+function M.listing(found)
+  local out, bytes = {}, 0
+  for i = 1, math.min(#found, find.MAX_ITEMS) do
+    bytes = bytes + #found[i].rel + #found[i].text
+    if bytes > MAX_OUTPUT then
+      break
+    end
+    out[i] = { path = found[i].rel, line = found[i].line, text = found[i].text }
+  end
+  return out
 end
 
 local function ask_text(ctx, args)
-  if args.text then
-    return args.text
+  if args.text ~= nil then
+    return tostring(args.text)
   end
   if ui.headless(ctx) then
     error("Pass text=... to search from the command line.", 0)
@@ -78,26 +109,15 @@ function M.run(opts, ctx, args)
   if text == nil or text == "" then
     return
   end
-  local found = matches(run, text)
+  local prune = findlist.prune_list(run.settings)
+  local found = M.matches(run, findlist.grep_argv(run.vault.path, prune, text))
   if #found == 0 then
     error('No notes contain "' .. text .. '"', 0)
   end
   if ui.headless(ctx) then
-    local out = {}
-    for i = 1, math.min(#found, find.MAX_ITEMS) do
-      out[i] = { path = found[i].rel, line = found[i].line, text = found[i].text }
-    end
-    return { matches = out }
+    return { matches = M.listing(found), total = #found }
   end
-  local items, bytes = {}, 0
-  for _, m in ipairs(found) do
-    local item = to_item(m, tostring(#items + 1))
-    bytes = bytes + #rex.json.encode(item) + 1
-    if #items >= find.MAX_ITEMS or bytes > MAX_BYTES then
-      break
-    end
-    items[#items + 1] = item
-  end
+  local items = M.items(found, to_item)
   local placeholder = #found .. ' notes contain "' .. text .. '"'
   if #items < #found then
     placeholder = "Showing " .. #items .. " of " .. #found .. ' notes containing "' .. text .. '"'

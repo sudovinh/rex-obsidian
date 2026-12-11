@@ -15,6 +15,17 @@ for _, name in ipairs({ "code", "cursor", "subl", "zed", "mate", "mvim", "open",
   GUI[name] = true
 end
 
+-- Editors that take "+LINE" before the file to open it at that line.
+M.LINE_EDITORS = { "vi", "vim", "nvim", "nano", "kak", "micro", "emacs" }
+local LINE = {}
+for _, name in ipairs(M.LINE_EDITORS) do
+  LINE[name] = true
+end
+
+function M.takes_line(argv)
+  return LINE[paths.basename(argv[1])] == true
+end
+
 function M.is_env(argv)
   return type(argv) == "table" and #argv == 1 and argv[1] == M.ENV
 end

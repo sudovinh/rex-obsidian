@@ -11,6 +11,7 @@ local remove = require("rex-obsidian.lib.cmd.remove")
 local search = require("rex-obsidian.lib.cmd.search")
 local setup_cmd = require("rex-obsidian.lib.cmd.setup")
 local switch = require("rex-obsidian.lib.cmd.switch")
+local tasks = require("rex-obsidian.lib.cmd.tasks")
 
 local M = {}
 
@@ -92,6 +93,22 @@ local function builtins(cfg)
       { text = "string?" },
       function(ctx, args)
         return search.run(cfg, ctx, args)
+      end,
+    },
+    {
+      "obsidian_tasks",
+      "Obsidian: Open Tasks…",
+      { text = "string?" },
+      function(ctx, args)
+        return tasks.open(cfg, ctx, args)
+      end,
+    },
+    {
+      "obsidian_task_done",
+      "Obsidian: Complete Task…",
+      { path = "string?", line = "integer?", text = "string?" },
+      function(ctx, args)
+        return tasks.done(cfg, ctx, args)
       end,
     },
     {

@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+
+- Open Tasks… lists open `- [ ]` tasks across the vault and opens the pick at its line
+  in editors that take `+LINE`. From `rex do`, it returns the tasks.
+- Complete Task… marks an open task done; `rex do` takes `path=`, `line=`, and `text=`,
+  which refuses if that line now holds a different task.
+
 ## 0.1.7 - 2026-12-03
 
 - Install docs: a prompt to paste into a coding agent, `AGENTS.md` with install, update,

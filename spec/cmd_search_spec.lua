@@ -75,6 +75,13 @@ describe("search.run", function()
     end, 'No notes contain "zzz"')
   end)
 
+  it("searches for a text that rex do turned into a number", function()
+    helper.write(vault .. "/n.md", "due 2026\n")
+    fake({})
+    local res = search.run(opts(), { origin = "cli" }, { text = 2026 })
+    assert.same({ matches = { { path = "n.md", line = 1, text = "due 2026" } }, total = 1 }, res)
+  end)
+
   it("opens the pick", function()
     local f = fake({ "foo", "1" })
     search.run(opts(), {}, {})
@@ -96,6 +103,7 @@ describe("search.run", function()
         { path = "sub/b: c.md", line = 2, text = "   foo  " },
         { path = "a.md", line = 1, text = "Foo bar" },
       },
+      total = 2,
     }, res)
     assert.equal(0, #f.prompts)
     assert.has_error(function()
