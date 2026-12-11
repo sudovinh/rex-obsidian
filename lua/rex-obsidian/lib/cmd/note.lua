@@ -30,7 +30,7 @@ local function templater_notice(rel, name)
 end
 
 -- Absolute path of a vault-relative path; raises if it leaves the vault.
-local function resolve(run, rel)
+function M.resolve(run, rel)
   local abs, err = paths.resolve(run.vault.path, rel)
   if not abs then
     error(rel .. ": " .. err, 0)
@@ -172,7 +172,7 @@ end
 -- A second value is a notice when the template needs Templater.
 function M.create_titled(run, title, template_rel, folder, body)
   folder = folder or run.settings.new_file.folder
-  local base = resolve(run, paths.join(folder, paths.clean_title(title) .. ".md"))
+  local base = M.resolve(run, paths.join(folder, paths.clean_title(title) .. ".md"))
   local abs = paths.available(base, taken)
   local rel = abs:sub(#run.vault.path + 2)
   local content, notice = body or "", nil
@@ -184,7 +184,7 @@ function M.create_titled(run, title, template_rel, folder, body)
       time_format = run.settings.time_format,
     }
     content, notice = template_body(
-      resolve(run, template_rel),
+      M.resolve(run, template_rel),
       vars,
       templater_notice(rel, paths.stem(template_rel))
     )

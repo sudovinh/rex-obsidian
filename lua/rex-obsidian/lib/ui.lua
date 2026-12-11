@@ -29,15 +29,24 @@ function M.pick(t)
 end
 
 local DEFAULT_EDITOR = 'exec ${VISUAL:-${EDITOR:-vi}} "$1"'
+-- Same, starting at line $2 when the editor takes "+LINE" (not after a trailing "--").
+local DEFAULT_EDITOR_AT = 'e=${VISUAL:-${EDITOR:-vi}}; b=${e%% *}; case $e in *" --") ;; *) '
+  .. "case ${b##*/} in "
+  .. table.concat(editor_lib.LINE_EDITORS, "|")
+  .. ') exec $e "+$2" "$1";; esac;; esac; exec $e "$1"'
 
-function M.editor_options(run, abs)
+function M.editor_options(run, abs, line)
   local options = { cwd = run.vault.path }
   local editor = run.eff.editor
   if editor and not editor_lib.is_env(editor) then
     options.command = { unpack(editor) }
+    if line and editor_lib.takes_line(editor) and editor[#editor] ~= "--" then
+      options.command[#options.command + 1] = "+" .. line
+    end
     options.command[#options.command + 1] = abs
   else
-    options.command = { "sh", "-c", DEFAULT_EDITOR, "_", abs }
+    options.command = line and { "sh", "-c", DEFAULT_EDITOR_AT, "_", abs, tostring(line) }
+      or { "sh", "-c", DEFAULT_EDITOR, "_", abs }
     options.interactive = true
   end
   return options
@@ -79,11 +88,12 @@ function M.label(vault_name, rel)
 end
 
 -- Opens the note in a new pane labelled with its path; returns the pane's block id.
-function M.open(run, rel_path, ctx)
+-- line, if given, is where editors that support it start.
+function M.open(run, rel_path, ctx, line)
   local abs = paths.join(run.vault.path, rel_path)
   local layout = rex.layout.block({
     flavor = "com.superlogical.terminal.shell",
-    options = M.editor_options(run, abs),
+    options = M.editor_options(run, abs, line),
   })
   local res, err = new_pane(run, layout, ctx or {})
   if not res then

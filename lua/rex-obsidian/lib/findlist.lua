@@ -65,15 +65,27 @@ function M.folders_argv(vault, prune)
   return argv
 end
 
--- Finds the first line containing text (literal, any case) in each note.
-function M.grep_argv(vault, prune, text)
+-- Runs grep with the given options and pattern over every note.
+local function grep_notes(vault, prune, ...)
   vault = strip_slashes(vault)
   local argv = { "find", "-H", vault, "-mindepth", "1" }
   append(argv, unpack(prune_group(vault, prune)))
   append(argv, "-prune", "-o", "-name", "*.md", "-type", "f")
-  append(argv, "-exec", "grep", "-H", "-n", "-i", "-F", "-m", "1", "--null", "-e", text)
+  append(argv, "-exec", "grep", "-H", "-n", "--null", ...)
   append(argv, "{}", "+")
   return argv
+end
+
+-- Finds the first line containing text (literal, any case) in each note.
+function M.grep_argv(vault, prune, text)
+  return grep_notes(vault, prune, "-i", "-F", "-m", "1", "-e", text)
+end
+
+-- Finds every open task ("- [ ] ...", any bullet or number) in each note.
+function M.tasks_argv(vault, prune)
+  -- [ \t], not [[:space:]]: in a UTF-8 locale that also matches NBSP, which Lua won't.
+  local pattern = "^[ \t]*([-*+]|[0-9]+[.)])[ \t]+\\[ \\]([ \t\r]|$)"
+  return grep_notes(vault, prune, "-E", "-e", pattern)
 end
 
 -- Lines are "<path>\0<line>:<text>". Returns { rel, line, text } for each.
