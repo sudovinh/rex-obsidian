@@ -7,6 +7,9 @@ make check   # luacheck, stylua --check, busted, install script tests
 make fmt     # stylua
 ```
 
+With Nix, `nix develop` gives you those tools and `nix flake check` runs the same checks
+as CI.
+
 `make test-install` runs `install.sh` and `uninstall.sh` against temp folders, cloning
 from a local copy. It never reloads Rex or touches your config.
 
