@@ -8,7 +8,6 @@
     let
       systems = [
         "aarch64-darwin"
-        "x86_64-darwin"
         "aarch64-linux"
         "x86_64-linux"
       ];
@@ -28,7 +27,8 @@
 
       # Rex runs the plugin with the system's stat, find and date. On macOS those are BSD
       # tools, and the specs expect them, so put them ahead of Nix's GNU coreutils.
-      systemPath = pkgs: pkgs.lib.optionalString pkgs.stdenv.isDarwin "export PATH=/usr/bin:/bin:$PATH";
+      systemPath =
+        pkgs: pkgs.lib.optionalString pkgs.stdenv.hostPlatform.isDarwin "export PATH=/usr/bin:/bin:$PATH";
     in
     {
       # The plugin files and the Claude Code skill.
