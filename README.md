@@ -58,6 +58,10 @@ With [lazy.rex](https://github.com/TaterDoge/lazy.rex), add
 Check it loaded with `rex actions | grep obsidian_`; it should list the actions.
 Nothing listed? See [Install and setup](docs/setup.md#if-the-actions-dont-appear).
 
+With Nix, `nix build github:sudovinh/rex-obsidian` gives you the plugin files under
+`share/rex/rex-obsidian`, and `nix develop` gives you the dev tools; see
+[Development](docs/development.md).
+
 ## First run
 
 Run **Obsidian: Set Up…** from the palette. It asks for your vault, the editor to open
