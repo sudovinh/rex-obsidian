@@ -60,7 +60,13 @@
       # What the CI check job runs.
       checks = forAll (pkgs: {
         default =
-          pkgs.runCommand "rex-obsidian-check" { nativeBuildInputs = devTools pkgs ++ [ pkgs.git ]; }
+          pkgs.runCommand "rex-obsidian-check"
+            {
+              nativeBuildInputs = devTools pkgs ++ [
+                pkgs.git
+                pkgs.python3
+              ];
+            }
             ''
               cp -r ${self} src && chmod -R u+w src && cd src
               export HOME=$TMPDIR
