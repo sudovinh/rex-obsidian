@@ -1,11 +1,13 @@
 # Changelog
 
-## Unreleased
+## 0.1.8 - 2026-12-17
 
 - Open Tasks… lists open `- [ ]` tasks across the vault and opens the pick at its line
   in editors that take `+LINE`. From `rex do`, it returns the tasks.
 - Complete Task… marks an open task done; `rex do` takes `path=`, `line=`, and `text=`,
   which refuses if that line now holds a different task.
+- Nix flake: `nix develop` for the dev tools, `nix flake check` for the checks, and
+  `nix build` for the plugin files.
 
 ## 0.1.7 - 2026-12-03
 

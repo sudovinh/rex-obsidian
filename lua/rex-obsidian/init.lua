@@ -15,7 +15,7 @@ local tasks = require("rex-obsidian.lib.cmd.tasks")
 
 local M = {}
 
-M.version = "0.1.7"
+M.version = "0.1.8"
 
 local CATEGORY = "Obsidian"
 local TEXT = { text = "string?", note = "string?" }
